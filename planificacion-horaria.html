@@ -1,0 +1,1874 @@
+<!DOCTYPE html>
+<html lang="es" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planificación Horaria · Nini</title>
+<link rel="manifest" href="manifest-planificacion.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/planificacion-192.png">
+<link rel="apple-touch-icon" href="icons/planificacion-192.png">
+<meta name="theme-color" content="#002E9D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Planificación">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root {
+  /* Marca Nini: azul #002E9D, rojo #E81911 */
+  --bg:#F5F7FB; --surface:#FFFFFF; --surface2:#F0F3F9; --border:#E3E8F2;
+  --a:#002E9D; --b:#5B7FD6; --c:#0F7B4A; --w:#B45309; --d:#D2140D; --rojo:#E81911;
+  --text:#1F2937; --dim:#5B6474; --mid:#4B5563;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* LOGIN */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#002E9D 0,#002E9D 42%,var(--bg) 42%);
+  position:relative;overflow:hidden}
+#login::before{content:none}
+.lcard{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:20px;
+  padding:48px 44px;width:420px;box-shadow:0 20px 50px rgba(0,30,100,.18);
+  animation:fadeUp .6s ease}
+.llogo{display:flex;align-items:center;gap:10px;margin-bottom:32px}
+.llogo-icon{width:36px;height:36px;background:var(--a);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:18px}
+.llogo h1{font-family:'Poppins',sans-serif;font-size:18px;font-weight:700}
+.llogo span{color:var(--a)}
+.llogo img{height:46px;width:auto}
+.llogo h1{color:var(--a)}
+.lcard h2{font-family:'Playfair Display',Georgia,serif;font-size:28px;font-weight:700;color:var(--a);margin-bottom:6px}
+.lcard>p{color:var(--mid);font-size:14px;margin-bottom:32px}
+.fg label{font-size:11px;color:var(--dim);font-weight:500;text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px;display:block}
+.fg input{width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface2);
+  color:var(--text);font-family:inherit;font-size:14px;transition:border-color .2s}
+.fg input:focus{outline:none;border-color:var(--a)}
+.lbtn{width:100%;padding:14px;border-radius:12px;border:none;
+  background:var(--a);color:#fff;
+  font-family:'Poppins',sans-serif;font-size:15px;font-weight:700;cursor:pointer;
+  transition:opacity .2s,transform .1s;letter-spacing:.3px}
+.lbtn:hover{opacity:.9;transform:translateY(-1px)}
+
+/* LOADING */
+#loading{display:none;min-height:100vh;align-items:center;justify-content:center;
+  flex-direction:column;gap:20px;background:var(--bg)}
+.spinner{width:44px;height:44px;border:3px solid var(--border);border-top-color:var(--w);
+  border-radius:50%;animation:spin .8s linear infinite}
+
+/* APP */
+#app{display:none;flex-direction:column;min-height:100vh}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;height:60px;background:var(--surface);border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:100}
+.tlogo{font-family:'Poppins',sans-serif;font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px}
+.dot{display:none}
+.navtabs{display:flex;gap:4px;background:var(--surface2);border-radius:10px;padding:4px}
+.ntab{padding:7px 14px;border-radius:7px;border:none;background:transparent;color:var(--dim);
+  font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;white-space:nowrap}
+.ntab.active{background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.ntab:hover:not(.active){color:var(--mid)}
+.tright{display:flex;align-items:center;gap:10px}
+.rbadge{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:.5px}
+.ba{background:rgba(15,123,74,.15);color:var(--c);border:1px solid rgba(15,123,74,.25)}
+.bs{background:rgba(217,119,6,.15);color:var(--w);border:1px solid rgba(217,119,6,.25)}
+.bd{background:rgba(0,46,157,.15);color:var(--a);border:1px solid rgba(0,46,157,.25)}
+.xbtn{padding:5px 12px;border-radius:8px;border:1px solid var(--border);background:transparent;
+  color:var(--dim);font-family:inherit;font-size:12px;cursor:pointer;transition:all .2s}
+.xbtn:hover{border-color:var(--d);color:var(--d)}
+
+/* CONTENT */
+.content{flex:1;padding:24px;max-width:1440px;margin:0 auto;width:100%}
+.sec{display:none;animation:fadeUp .3s ease}
+.sec.active{display:block}
+
+/* SECTION HEADER */
+.sh{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:12px}
+.sh h2{font-family:'Poppins',sans-serif;font-size:22px;font-weight:800;margin-bottom:3px}
+.sh p{color:var(--mid);font-size:13px}
+
+/* KPI GRID */
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.kcard{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;position:relative;overflow:hidden}
+.kcard .kl{font-size:11px;color:var(--dim);text-transform:uppercase;margin-bottom:6px}
+.kcard .kv{font-family:'Poppins',sans-serif;font-size:24px;font-weight:800}
+
+/* TABLE */
+.tbl-wrap{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:20px}
+.tbl-head{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.tbl-head h3{font-family:'Poppins',sans-serif;font-size:13px;font-weight:700}
+.tbl-head span{font-size:12px;color:var(--dim)}
+.tbl-scroll{overflow:auto;max-height:70vh}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:9px 12px;font-size:10px;font-weight:600;color:var(--dim);text-transform:uppercase;
+  background:var(--surface2);border-bottom:1px solid var(--border);white-space:nowrap;
+  position:sticky;top:0;z-index:10}
+td{padding:9px 12px;font-size:12px;border-bottom:1px solid #EEF2F9}
+.tag{font-size:10px;padding:2px 6px;border-radius:4px;font-weight:600;display:inline-block}
+.tag-fijo{background:rgba(15,123,74,.15);color:var(--c)}
+.tag-rot{background:rgba(217,119,6,.15);color:var(--w)}
+.tag-pend{background:rgba(0,46,157,.15);color:var(--a)}
+.tag-ok{background:rgba(15,123,74,.15);color:var(--c)}
+.tag-rej{background:rgba(232,25,17,.15);color:var(--d)}
+.tag-dev{background:rgba(217,119,6,.15);color:var(--w)}
+
+/* SELECTS & INPUTS */
+.pl-sel{padding:8px 12px;background:var(--surface2);border:1px solid var(--border);color:var(--text);
+  border-radius:8px;font-size:13px;font-family:inherit}
+.pl-sel:focus{outline:none;border-color:var(--w)}
+.turno-sel{padding:3px 4px;background:var(--surface2);border:1px solid var(--border);color:var(--text);
+  border-radius:4px;font-size:10px;font-family:inherit;min-width:70px}
+.turno-sel:focus{outline:none;border-color:var(--w)}
+
+/* BUTTONS */
+.btn-primary{padding:9px 18px;border-radius:10px;border:none;font-family:inherit;font-weight:600;font-size:12px;
+  cursor:pointer;background:var(--a);color:#fff;transition:opacity .2s}
+.btn-primary:hover{opacity:.85}
+.btn-secondary{padding:9px 18px;border-radius:10px;border:1px solid var(--border);font-family:inherit;font-weight:600;
+  font-size:12px;cursor:pointer;background:var(--surface2);color:var(--text);transition:all .2s}
+.btn-secondary:hover{border-color:var(--a)}
+.btn-approve{padding:6px 12px;border-radius:6px;border:none;font-family:inherit;font-weight:600;font-size:11px;
+  cursor:pointer;background:rgba(15,123,74,.2);color:var(--c);transition:opacity .2s}
+.btn-reject{padding:6px 12px;border-radius:6px;border:none;font-family:inherit;font-weight:600;font-size:11px;
+  cursor:pointer;background:rgba(232,25,17,.2);color:var(--d);transition:opacity .2s}
+.btn-return{padding:6px 12px;border-radius:6px;border:none;font-family:inherit;font-weight:600;font-size:11px;
+  cursor:pointer;background:rgba(217,119,6,.2);color:var(--w);transition:opacity .2s}
+
+/* FILTER BAR */
+.filter-bar{display:flex;gap:16px;margin-bottom:20px;flex-wrap:wrap;align-items:center}
+.filter-item{display:flex;gap:8px;align-items:center}
+.filter-label{font-size:12px;font-weight:600;color:var(--mid);text-transform:uppercase}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;padding:14px 20px;border-radius:12px;
+  background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;
+  box-shadow:0 8px 32px rgba(0,0,0,.4);transform:translateY(100px);opacity:0;
+  transition:all .3s ease;z-index:999;font-weight:500}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-color:rgba(15,123,74,.4)}
+.toast.error{border-color:rgba(232,25,17,.4)}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+  .lcard{margin:16px;padding:32px 24px;width:auto}
+  .topbar{padding:0 12px;flex-wrap:wrap;height:auto;padding:8px 12px;gap:8px}
+  .navtabs{overflow-x:auto}
+  .content{padding:16px}
+  .filter-bar{flex-direction:column;align-items:stretch}
+  .kgrid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ LOGIN ═══════════════════ -->
+<div id="login">
+  <div class="lcard">
+    <div class="llogo">
+      <img src="icons/nini-logo.png" alt="Logo de Nini">
+      <h1>Planificación <span>Horaria</span></h1>
+    </div>
+    <h2>Te damos la bienvenida</h2>
+    <p>Ingresá con tu usuario y contraseña</p>
+    <div style="display:grid;gap:12px;margin-bottom:20px">
+      <div class="fg">
+        <label>Usuario</label>
+        <input type="text" id="inp-user" placeholder="Tu nombre y apellido" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <div class="fg">
+        <label>Contraseña</label>
+        <input type="password" id="inp-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <div id="login-error" style="display:none;color:var(--d);font-size:12px;background:rgba(232,25,17,.1);border:1px solid rgba(232,25,17,.25);border-radius:8px;padding:10px 12px"></div>
+    </div>
+    <button class="lbtn" onclick="doLogin()">Ingresar →</button>
+    <p style="text-align:center;margin-top:14px;font-size:11px;color:var(--dim)">¿Problemas para ingresar? Contactá a RRHH</p>
+  </div>
+</div>
+
+<!-- ═══════════════════ LOADING ═══════════════════ -->
+<div id="loading">
+  <div class="spinner"></div>
+  <p style="color:var(--mid);font-size:14px">Cargando datos…</p>
+</div>
+
+<!-- ═══════════════════ APP ═══════════════════ -->
+<div id="app">
+  <div class="topbar">
+    <div class="tlogo"><img src="icons/nini-logo.png" alt="Logo de Nini" style="height:30px;width:auto">Planificación <span style="color:var(--a)">Horaria</span></div>
+    <div class="navtabs" id="navtabs"></div>
+    <div class="tright">
+      <span id="rbadge" class="rbadge"></span>
+      <button class="xbtn" onclick="doLogout()">Salir</button>
+    </div>
+  </div>
+  <div class="content" id="main-content">
+
+    <!-- ── TAB: PLANIFICACIÓN (Carga) ── -->
+    <div id="sec-planificacion" class="sec">
+      <div class="sh">
+        <div>
+          <h2>Carga de Horarios</h2>
+          <p>Asigná turnos a los empleados de tu sector</p>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="filter-item">
+          <span class="filter-label">Semana del:</span>
+          <input type="date" id="pl-fecha" class="pl-sel" onchange="onFechaChange()">
+          <span id="pl-semana-label" style="font-size:12px;color:var(--mid);font-weight:500"></span>
+        </div>
+        <div class="filter-item">
+          <span class="filter-label">Sector:</span>
+          <select id="pl-sector" class="pl-sel">
+            <option value="">Cargando...</option>
+          </select>
+        </div>
+        <div class="filter-item">
+          <span class="filter-label">Tarea:</span>
+          <select id="pl-tarea" class="pl-sel">
+            <option value="">Seleccionar sector</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="kgrid">
+        <div class="kcard" style="border-left:3px solid var(--a)"><div class="kl">Total empleados</div><div class="kv" style="color:var(--a)" id="pl-k1">0</div></div>
+        <div class="kcard" style="border-left:3px solid var(--c)"><div class="kl">Fijos</div><div class="kv" style="color:var(--c)" id="pl-k2">0</div></div>
+        <div class="kcard" style="border-left:3px solid var(--w)"><div class="kl">Rotativos</div><div class="kv" style="color:var(--w)" id="pl-k3">0</div></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px">
+          <div style="font-size:11px;color:var(--dim);text-transform:uppercase;margin-bottom:10px;font-weight:600">Distribución por horario</div>
+          <div style="position:relative;height:130px;width:100%">
+            <canvas id="pl-chart-horarios"></canvas>
+          </div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px">
+          <div style="font-size:11px;color:var(--dim);text-transform:uppercase;margin-bottom:10px;font-weight:600">Detalle</div>
+          <div id="pl-horario-detalle" style="font-size:12px;color:var(--mid)">Seleccioná sector para ver distribución</div>
+        </div>
+      </div>
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:20px;overflow:hidden">
+        <div style="padding:14px 16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer" onclick="toggleCobertura()">
+          <div style="font-size:11px;color:var(--dim);text-transform:uppercase;font-weight:600">Cobertura por día y horario — con quién cuenta cada día</div>
+          <span id="pl-cobertura-toggle" style="color:var(--dim);font-size:12px">▼ Ver</span>
+        </div>
+        <div id="pl-cobertura-body" style="display:none;padding:0 16px 16px">
+          <div id="pl-cobertura-contenido" style="font-size:12px;color:var(--mid)">Seleccioná sector para ver cobertura</div>
+        </div>
+      </div>
+
+      <div class="tbl-wrap">
+        <div class="tbl-head">
+          <h3>Empleados</h3>
+          <span id="pl-count">0 empleados</span>
+        </div>
+        <div class="tbl-scroll">
+          <table>
+            <thead>
+              <tr id="pl-thead">
+                <th>Legajo</th><th>Nombre</th><th>Tarea</th><th>Tipo</th><th>Conv.</th>
+                <th>Lun</th><th>Mar</th><th>Mié</th><th>Jue</th><th>Vie</th><th>Sáb</th><th>Dom</th>
+                <th>Hs</th><th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="pl-body">
+              <tr><td colspan="15" style="text-align:center;padding:24px;color:var(--dim)">Seleccioná sector y tarea para ver empleados</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+        <button class="btn-primary" onclick="plValidarYEnviar()">Enviar planificación</button>
+        <button class="btn-secondary" onclick="plGuardarBorrador()">Guardar borrador</button>
+        <button class="btn-secondary" onclick="descargarPlanillaFirma()">Planilla para firmar</button>
+      </div>
+
+      <!-- Validación feedback -->
+      <div id="pl-validacion" style="display:none;margin-top:16px;padding:16px;border-radius:12px;background:var(--surface);border:1px solid var(--border)"></div>
+    </div>
+
+    <!-- ── TAB: APROBACIONES (solo RH/Admin) ── -->
+    <div id="sec-aprobaciones" class="sec">
+      <div class="sh">
+        <div>
+          <h2>Historial de Planificaciones</h2>
+          <p>Registro de todas las planificaciones enviadas</p>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="filter-item">
+          <span class="filter-label">Estado:</span>
+          <select id="apr-estado" class="pl-sel" onchange="aprFiltrar()">
+            <option value="" selected>Todos</option>
+            <option value="CONFIRMADO">Confirmados</option>
+            <option value="PENDIENTE">Pendientes</option>
+          </select>
+        </div>
+        <div class="filter-item">
+          <span class="filter-label">Sector:</span>
+          <select id="apr-sector" class="pl-sel" onchange="aprFiltrar()">
+            <option value="">Todos</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="kgrid">
+        <div class="kcard"><div class="kl">Total planificaciones</div><div class="kv" id="apr-k1" style="color:var(--a)">0</div></div>
+        <div class="kcard"><div class="kl">Confirmadas</div><div class="kv" id="apr-k2" style="color:var(--c)">0</div></div>
+        <div class="kcard"><div class="kl">Empleados planificados</div><div class="kv" id="apr-k3" style="color:var(--w)">0</div></div>
+        <div class="kcard"><div class="kl">Sectores</div><div class="kv" id="apr-k4">0</div></div>
+      </div>
+
+      <div class="tbl-wrap">
+        <div class="tbl-head">
+          <h3>Planificaciones</h3>
+          <span id="apr-count">0 registros</span>
+        </div>
+        <div class="tbl-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th><th>Fecha</th><th>Supervisor</th><th>Sector</th>
+                <th>Empleados</th><th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="apr-body">
+              <tr><td colspan="8" style="text-align:center;padding:24px;color:var(--dim)">Cargando planificaciones…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast"></div>
+
+<!-- ═══════════════════ JAVASCRIPT ═══════════════════ -->
+<script>
+// ─── CONFIG ──────────────────────────────────────────
+// Mismo Apps Script que el panel HRnini (login en el servidor, datos con token).
+// Este archivo no guarda contraseñas ni datos de empleados.
+const DATA_URL = "https://script.google.com/macros/s/AKfycbxmQBrIe-bBFRidksFzWTx2JYf-LrVv7pGKnZdNmoFyOc3PqagjwNq6vavd6sKeQF4vGg/exec";
+const SESION_KEY = 'hrnini_sesion';
+let authToken = null;
+
+async function api(payload){
+  const res = await fetch(DATA_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({}, payload, { token: authToken })),
+  });
+  const data = await res.json();
+  if(data && !Array.isArray(data) && data.error){
+    if(data.code === 'AUTH' && payload.action !== 'login'){
+      try { localStorage.removeItem(SESION_KEY); } catch(e){}
+      if(currentUser){ doLogout(); showToast('Tu sesión venció. Volvé a ingresar.', 'error'); }
+    }
+    const err = new Error(data.error); err.code = data.code; throw err;
+  }
+  return data;
+}
+async function hojaResp(hoja){
+  const data = await api({ action: 'datos', hoja });
+  return { ok: true, json: async () => data };
+}
+function conToken(payload){ return Object.assign({}, payload, { token: authToken }); }
+
+const PL_ROLES = {
+  supervisor: {label:'Supervisor',  badge:'bs', tabs:['Planificación']},
+  analyst:    {label:'Analista RRHH',badge:'ba', tabs:['Planificación','Historial']},
+  admin:      {label:'Administrador',badge:'bd', tabs:['Planificación','Historial']},
+};
+
+// ─── STATE ───────────────────────────────────────────
+let currentUser = null;
+let role = null;
+let plEmpleados = [];
+let plTurnos = [];
+let plPlanificaciones = [];
+
+// ─── LOGIN ───────────────────────────────────────────
+async function doLogin(){
+  const userVal = (document.getElementById('inp-user').value||'').trim().toLowerCase();
+  const passVal = (document.getElementById('inp-pass').value||'').trim();
+  const errEl = document.getElementById('login-error');
+  errEl.style.display='none';
+
+  if(!userVal||!passVal){
+    errEl.style.display='block';
+    errEl.textContent='Completá usuario y contraseña';
+    return;
+  }
+
+  document.getElementById('login').style.display='none';
+  document.getElementById('loading').style.display='flex';
+
+  let r;
+  try {
+    r = await api({ action: 'login', usuario: userVal, contrasena: passVal });
+  } catch(e){
+    document.getElementById('loading').style.display='none';
+    document.getElementById('login').style.display='flex';
+    errEl.style.display='block';
+    errEl.textContent='' + (e.message || 'No se pudo conectar con el servidor');
+    return;
+  }
+  document.getElementById('inp-pass').value='';
+  authToken = r.token;
+  try { localStorage.setItem(SESION_KEY, JSON.stringify({ token: r.token, usuario: r.usuario, t: Date.now() })); } catch(e){}
+  await iniciarSesion(r.usuario);
+}
+
+async function iniciarSesion(usuario){
+  const errEl = document.getElementById('login-error');
+  currentUser = usuario;
+  role = (usuario.rol||'analyst').trim().toLowerCase();
+
+  // Verificar que el rol tiene acceso a planificación
+  if(!PL_ROLES[role]){
+    currentUser = null; role = null;
+    document.getElementById('loading').style.display='none';
+    document.getElementById('login').style.display='flex';
+    errEl.style.display='block';
+    errEl.textContent='Tu rol no tiene acceso a Planificación Horaria';
+    return;
+  }
+
+  document.getElementById('login').style.display='none';
+  document.getElementById('loading').style.display='flex';
+  await loadPlanData();
+
+  document.getElementById('loading').style.display='none';
+  document.getElementById('app').style.display='flex';
+  buildApp();
+}
+
+// Si ya se ingresó en el panel HRnini, entrar directo con esa sesión.
+async function restaurarSesion(){
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(SESION_KEY) || 'null'); } catch(e){}
+  if(!s || !s.token || (Date.now() - s.t) > 6*60*60*1000) return;
+  authToken = s.token;
+  try {
+    const r = await api({ action: 'yo' });
+    await iniciarSesion(r.usuario);
+  } catch(e){
+    authToken = null;
+    try { localStorage.removeItem(SESION_KEY); } catch(_){}
+    document.getElementById('loading').style.display='none';
+    document.getElementById('login').style.display='flex';
+  }
+}
+
+async function loadPlanData(){
+  try {
+    console.log('🚀 Cargando empleados (mod35071)...');
+    const r1 = await hojaResp('mod35071');
+    const d1 = await r1.json();
+    console.log('✅ Empleados recibidos:', d1.length);
+
+    plEmpleados = d1.map(e => ({
+      legajo:   String(e.Legajo || '').trim(),
+      nombre:   e.Nombre || '',
+      sector:   String(e.Sector || '').trim(),
+      tarea:    String(e.Tarea || '').trim(),
+      horario:  String(e.HORARIO || '').trim(),
+      tipo:     String(e.HORARIO || '').toLowerCase() === 'rotativo' ? 'ROTATIVO' : 'FIJO',
+      convenio: String(e.Convenio || '').trim(),
+      ubicacion:String(e['Ubicación'] || e.Ubicacion || '').trim(),
+    })).filter(e => e.legajo && e.nombre && e.sector);
+
+    console.log('✅ Empleados procesados:', plEmpleados.length);
+
+    console.log('🚀 Cargando turnos...');
+    const r2 = await hojaResp('Turnos');
+    const d2 = await r2.json();
+    plTurnos = d2.map(t => ({
+      codigo: String(t.Codigo || t.codigo || '').trim(),
+      descripcion: String(t.Descripcion || t.descripcion || '').trim(),
+    })).filter(t => t.codigo);
+    console.log('✅ Turnos:', plTurnos.length);
+
+  } catch(e){
+    console.error('❌ Error cargando datos:', e);
+    showToast('Error cargando datos: ' + e.message, 'error');
+  }
+
+  // Intentar cargar planificaciones existentes
+  try {
+    const r3 = await hojaResp('Planificacion');
+    const d3 = await r3.json();
+    if(d3 && Array.isArray(d3)){
+      plPlanificaciones = d3;
+      console.log('✅ Planificaciones:', plPlanificaciones.length);
+    }
+  } catch(e){
+    console.warn('Planificaciones no disponibles aún:', e.message);
+    plPlanificaciones = [];
+  }
+}
+
+function doLogout(){
+  if(authToken){ api({ action: 'logout' }).catch(()=>{}); }
+  authToken = null;
+  try { localStorage.removeItem(SESION_KEY); } catch(e){}
+  plEmpleados = []; plPlanificaciones = [];
+  currentUser = null;
+  role = null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('login').style.display='flex';
+  document.getElementById('inp-user').value='';
+  document.getElementById('inp-pass').value='';
+  document.getElementById('login-error').style.display='none';
+}
+
+// ─── BUILD APP ───────────────────────────────────────
+function buildApp(){
+  const r = PL_ROLES[role];
+  const b = document.getElementById('rbadge');
+  const userName = currentUser ? (currentUser.nombreReal || currentUser.nombre || r.label) : r.label;
+  b.textContent = userName;
+  b.className = 'rbadge ' + r.badge;
+
+  // Build tabs
+  const nav = document.getElementById('navtabs');
+  nav.innerHTML = r.tabs.map((t,i) =>
+    `<button class="ntab ${i===0?'active':''}" onclick="switchTab(this,'${t}')">${t}</button>`
+  ).join('');
+
+  // Setup date: ajustar al lunes de esta semana
+  setFechaAlLunes(new Date());
+
+  // Populate sectors
+  populateSectors();
+
+  // Wire up sector/tarea change
+  document.getElementById('pl-sector').onchange = onSectorChange;
+  document.getElementById('pl-tarea').onchange = onTareaChange;
+
+  // Show first tab
+  renderTab(r.tabs[0]);
+}
+
+function switchTab(btn, tabName){
+  document.querySelectorAll('.ntab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTab(tabName);
+}
+
+// ─── FECHAS ──────────────────────────────────────────
+let semanaFechas = []; // Array con las 7 fechas de la semana (Date objects)
+
+function setFechaAlLunes(fecha){
+  // Ajustar al lunes de esa semana
+  const day = fecha.getDay(); // 0=Dom, 1=Lun...
+  const diff = day === 0 ? -6 : 1 - day; // si es domingo, ir 6 días atrás
+  const lunes = new Date(fecha);
+  lunes.setDate(fecha.getDate() + diff);
+  
+  document.getElementById('pl-fecha').value = formatDateInput(lunes);
+  calcularSemana(lunes);
+}
+
+function onFechaChange(){
+  const val = document.getElementById('pl-fecha').value;
+  if(!val) return;
+  const parts = val.split('-');
+  const fecha = new Date(parts[0], parts[1]-1, parts[2]);
+  setFechaAlLunes(fecha);
+  
+  // Re-renderizar tabla si hay sector seleccionado
+  const sector = document.getElementById('pl-sector').value;
+  const tarea = document.getElementById('pl-tarea').value;
+  if(sector) renderEmpleados(sector, tarea);
+}
+
+function calcularSemana(lunes){
+  semanaFechas = [];
+  for(let i = 0; i < 7; i++){
+    const d = new Date(lunes);
+    d.setDate(lunes.getDate() + i);
+    semanaFechas.push(d);
+  }
+  updateHeaders();
+  
+  // Label "Lun 07/07 al Dom 13/07"
+  const desde = formatDateShort(semanaFechas[0]);
+  const hasta = formatDateShort(semanaFechas[6]);
+  document.getElementById('pl-semana-label').textContent = `(${desde} al ${hasta})`;
+}
+
+function updateHeaders(){
+  const diasNombres = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+  const tr = document.getElementById('pl-thead');
+  tr.innerHTML = '<th>Legajo</th><th>Nombre</th><th>Tarea</th><th>Tipo</th><th>Conv.</th><th style="width:30px;text-align:center"></th>' +
+    semanaFechas.map((f, i) => 
+      `<th>${diasNombres[i]}<br><span style="font-weight:400;font-size:9px;color:var(--mid)">${formatDateShort(f)}</span></th>`
+    ).join('') +
+    '<th>Hs</th><th>Estado</th>';
+}
+
+function formatDateInput(d){
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function formatDateShort(d){
+  return String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0');
+}
+
+function renderTab(tabName){
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('active'));
+  if(tabName === 'Planificación'){
+    document.getElementById('sec-planificacion').classList.add('active');
+  } else if(tabName === 'Historial'){
+    document.getElementById('sec-aprobaciones').classList.add('active');
+    renderAprobaciones();
+  }
+}
+
+// ─── PLANIFICACIÓN (Carga) ───────────────────────────
+function populateSectors(){
+  let emps = plEmpleados;
+
+  // Si es supervisor, filtrar por sector Y sucursal
+  if(role === 'supervisor'){
+    if(currentUser.sector){
+      emps = emps.filter(e => e.sector.toUpperCase() === currentUser.sector.toUpperCase());
+    }
+    if(currentUser.sucursal){
+      const suc = currentUser.sucursal.toLowerCase();
+      emps = emps.filter(e => e.ubicacion.toLowerCase().includes(suc));
+    }
+  }
+
+  const secs = [...new Set(emps.map(e => e.sector))].sort();
+  const sel = document.getElementById('pl-sector');
+  sel.innerHTML = '<option value="">Seleccionar…</option>';
+  secs.forEach(s => {
+    const o = document.createElement('option');
+    o.value = s; o.textContent = s;
+    sel.appendChild(o);
+  });
+
+  // Si supervisor con un solo sector, auto-seleccionar
+  if(role === 'supervisor' && secs.length === 1){
+    sel.value = secs[0];
+    onSectorChange();
+  }
+
+  // También llenar el filtro de aprobaciones
+  const aprSel = document.getElementById('apr-sector');
+  if(aprSel){
+    const allSecs = [...new Set(plEmpleados.map(e => e.sector))].sort();
+    aprSel.innerHTML = '<option value="">Todos</option>';
+    allSecs.forEach(s => {
+      const o = document.createElement('option');
+      o.value = s; o.textContent = s;
+      aprSel.appendChild(o);
+    });
+  }
+}
+
+function onSectorChange(){
+  const sector = document.getElementById('pl-sector').value;
+  const tareaEl = document.getElementById('pl-tarea');
+
+  if(!sector){
+    tareaEl.innerHTML = '<option value="">Seleccionar sector</option>';
+    clearTable();
+    return;
+  }
+
+  let emps = plEmpleados.filter(e => e.sector === sector);
+  const tareas = [...new Set(emps.map(e => e.tarea))].sort();
+
+  tareaEl.innerHTML = '<option value="">Todas las tareas</option>';
+  tareas.forEach(t => {
+    const o = document.createElement('option');
+    o.value = t; o.textContent = t;
+    tareaEl.appendChild(o);
+  });
+
+  // Si solo hay una tarea, auto-seleccionar
+  if(tareas.length === 1){
+    tareaEl.value = tareas[0];
+    onTareaChange();
+  } else {
+    // Mostrar todos los empleados del sector
+    renderEmpleados(sector, '');
+  }
+}
+
+function onTareaChange(){
+  const sector = document.getElementById('pl-sector').value;
+  const tarea = document.getElementById('pl-tarea').value;
+  renderEmpleados(sector, tarea);
+}
+
+function renderEmpleados(sector, tarea){
+  if(!sector){ clearTable(); return; }
+
+  let emps = plEmpleados.filter(e => e.sector === sector);
+  if(tarea) emps = emps.filter(e => e.tarea === tarea);
+
+  // Filtrar por sucursal si es supervisor
+  if(role === 'supervisor' && currentUser && currentUser.sucursal){
+    const suc = currentUser.sucursal.toLowerCase();
+    emps = emps.filter(e => e.ubicacion.toLowerCase().includes(suc));
+  }
+
+  // Separar y ordenar: ROTATIVOS primero, luego FIJOS
+  const rotativos = emps.filter(e => e.tipo === 'ROTATIVO').sort((a,b) => a.nombre.localeCompare(b.nombre));
+  const fijos = emps.filter(e => e.tipo === 'FIJO').sort((a,b) => a.nombre.localeCompare(b.nombre));
+
+  // KPIs
+  document.getElementById('pl-k1').textContent = emps.length;
+  document.getElementById('pl-k2').textContent = fijos.length;
+  document.getElementById('pl-k3').textContent = rotativos.length;
+
+  // Distribución por horario (todos los empleados)
+  const horarios = {};
+  emps.forEach(e => {
+    let h = e.tipo === 'ROTATIVO' ? 'ROTATIVO' : (e.horario || 'Sin horario');
+    horarios[h] = (horarios[h] || 0) + 1;
+  });
+
+  // Detalle texto
+  const detalleEl = document.getElementById('pl-horario-detalle');
+  const detalleArr = Object.entries(horarios).sort((a,b) => b[1] - a[1]);
+  detalleEl.innerHTML = detalleArr.map(([h, c]) => {
+    const color = h === 'ROTATIVO' ? 'var(--w)' : 'var(--c)';
+    const pct = ((c / emps.length) * 100).toFixed(0);
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--border)">
+      <span>${h}</span>
+      <span style="font-weight:700;color:${color}">${c} <span style="font-weight:400;color:var(--dim);font-size:10px">(${pct}%)</span></span>
+    </div>`;
+  }).join('');
+
+  // Gráfico de torta (protegido: si falla no debe bloquear la lista de empleados)
+  try {
+    renderChartHorarios(detalleArr);
+  } catch(e) {
+    console.warn('No se pudo dibujar el gráfico de distribución:', e.message);
+  }
+
+  document.getElementById('pl-count').textContent = emps.length + ' empleados';
+
+  // Build turno options con formato legible
+  const opts = '<option value="">--</option>' +
+    '<option value="FRANCO">FRANCO</option>' +
+    '<option value="F-COMP">F-COMP</option>' +
+    plTurnos.map(t => `<option value="${t.codigo}">${codeToDisplay(t.codigo)}</option>`).join('');
+
+  const body = document.getElementById('pl-body');
+  body.innerHTML = '';
+
+  if(emps.length === 0){
+    body.innerHTML = '<tr><td colspan="15" style="text-align:center;padding:24px;color:var(--dim)">No hay empleados para este filtro</td></tr>';
+    return;
+  }
+
+  let totalHsGeneral = 0;
+
+  // ── ROTATIVOS (primero, son la prioridad) ──
+  if(rotativos.length > 0){
+    // Barra de asignación masiva
+    const barMasiva = document.createElement('tr');
+    barMasiva.innerHTML = `<td colspan="15" style="padding:10px 12px;background:rgba(217,119,6,.08);border-bottom:1px solid rgba(217,119,6,.2)">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <span style="font-size:12px;font-weight:700;color:var(--w)">ROTATIVOS — ${rotativos.length} empleados</span>
+        <span style="font-size:11px;color:var(--dim)">|</span>
+        <span style="font-size:11px;color:var(--mid)">Asignar a todos:</span>
+        <select id="pl-masivo-turno" class="turno-sel" style="min-width:100px">${opts}</select>
+        <button onclick="aplicarATodosRotativos()" style="padding:4px 12px;border-radius:6px;border:1px solid rgba(217,119,6,.4);background:rgba(217,119,6,.15);color:var(--w);font-family:inherit;font-size:11px;font-weight:600;cursor:pointer">Aplicar a todos</button>
+      </div>
+    </td>`;
+    body.appendChild(barMasiva);
+
+    rotativos.forEach(e => {
+      const tr = buildEmpleadoRow(e, opts);
+      body.appendChild(tr);
+    });
+  }
+
+  // ── FIJOS (después, ya precargados) ──
+  if(fijos.length > 0){
+    const sepFijo = document.createElement('tr');
+    sepFijo.innerHTML = `<td colspan="15" style="padding:10px 12px;background:rgba(15,123,74,.08);border-bottom:1px solid rgba(15,123,74,.2);font-size:12px;font-weight:700;color:var(--c)">
+      FIJOS — ${fijos.length} empleados (precargados, modificar solo si hay cambios)
+    </td>`;
+    body.appendChild(sepFijo);
+
+    fijos.forEach(e => {
+      const {tr, hs} = buildEmpleadoRowFijo(e, opts);
+      totalHsGeneral += hs;
+      body.appendChild(tr);
+    });
+  }
+
+  // Actualizar total general
+  actualizarCobertura();
+}
+
+// Construir fila de empleado ROTATIVO (vacío, para cargar)
+function buildEmpleadoRow(e, opts){
+  const tr = document.createElement('tr');
+  tr.dataset.legajo = e.legajo;
+  tr.dataset.tipo = 'ROTATIVO';
+
+  let convLabel = getConvLabel(e.convenio);
+
+  let cells = `
+    <td>${e.legajo}</td>
+    <td style="max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${e.nombre}">${e.nombre}</td>
+    <td style="font-size:11px;color:var(--mid);max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${e.tarea||''}">${e.tarea||'—'}</td>
+    <td><span class="tag tag-rot">ROTATIVO</span></td>
+    <td style="font-size:10px;color:var(--dim)">${convLabel}</td>
+    <td style="text-align:center"><button onclick="copiarLunesAFila(this)" style="background:none;border:1px solid var(--border);border-radius:4px;color:var(--w);cursor:pointer;font-size:12px;padding:2px 6px" title="Copiar Lunes a toda la semana">→</button></td>
+  `;
+
+  // Buscar si ya se envió una planificación para este empleado en esta semana
+  const periodoStr = getPeriodoStr();
+  const estadoPrevio = getEstadoPrevioRotativo(e.legajo, periodoStr);
+  const hayHistorial = estadoPrevio !== null;
+  tr.dataset.hayHistorial = hayHistorial ? '1' : '0';
+
+  const dias = ['lun','mar','mie','jue','vie','sab','dom'];
+  const diasCap = ['Lun','Mar','Mié','Jue','Vie','Sab','Dom'];
+  dias.forEach((d, i) => {
+    let selOpts = opts;
+    let valorOriginal = '';
+    if(hayHistorial){
+      const val = estadoPrevio[diasCap[i]];
+      if(val){
+        valorOriginal = val;
+        if(!selOpts.includes(`value="${val}"`)){
+          const disp = codeToDisplay(val);
+          selOpts += `<option value="${val}" selected>${disp}</option>`;
+        } else {
+          selOpts = selOpts.replace(`value="${val}"`, `value="${val}" selected`);
+        }
+      }
+    }
+    cells += `<td><select class="turno-sel" data-dia="${d}" data-original="${valorOriginal}" onchange="calcHoras(this);marcarCambioFijo(this)">${selOpts}</select></td>`;
+  });
+
+  // Calcular horas iniciales si hay historial precargado
+  let hsIniciales = 0;
+  if(hayHistorial){
+    diasCap.forEach(dc => {
+      if(estadoPrevio[dc]) hsIniciales += calcHorasTurno(estadoPrevio[dc]);
+    });
+  }
+
+  cells += `<td style="text-align:center;font-weight:700;font-size:11px" class="hs-total">${hsIniciales > 0 ? hsIniciales.toFixed(0) : '0'}</td>`;
+  cells += hayHistorial
+    ? `<td><span class="tag tag-fijo estado-tag" style="font-size:9px">SIN CAMBIOS</span></td>`
+    : `<td><span class="tag tag-pend estado-tag" style="font-size:9px">PENDIENTE</span></td>`;
+
+  tr.innerHTML = cells;
+  return tr;
+}
+
+// Devuelve string único para identificar la semana actual (ej: "2026-07-06/2026-07-12")
+function getPeriodoStr(){
+  return semanaFechas.length >= 7
+    ? formatDateInput(semanaFechas[0]) + '/' + formatDateInput(semanaFechas[6])
+    : '';
+}
+
+// Busca en plPlanificaciones el último estado enviado para un legajo en una semana puntual.
+// Combina todas las cargas previas de esa semana (día por día) para tener la "foto" más reciente.
+function getEstadoPrevioRotativo(legajo, periodoStr){
+  if(!periodoStr || !plPlanificaciones || plPlanificaciones.length === 0) return null;
+
+  const entradas = plPlanificaciones.filter(p =>
+    String(p.Legajo||'').trim() === String(legajo).trim() &&
+    String(p.Periodo||'').trim() === periodoStr
+  );
+  if(entradas.length === 0) return null;
+
+  // Ordenar cronológicamente por ID (contiene fecha+hora) para aplicar la más reciente al final
+  entradas.sort((a,b) => String(a.ID||'').localeCompare(String(b.ID||'')));
+
+  const diasCap = ['Lun','Mar','Mié','Jue','Vie','Sab','Dom'];
+  const estado = {};
+  entradas.forEach(entrada => {
+    diasCap.forEach(dc => {
+      const val = String(entrada[dc]||'').trim();
+      if(val) estado[dc] = val; // la carga más reciente pisa a la anterior, día por día
+    });
+  });
+
+  return Object.keys(estado).length > 0 ? estado : null;
+}
+
+// Construir fila de empleado FIJO (precargado con horario)
+function buildEmpleadoRowFijo(e, opts){
+  const tr = document.createElement('tr');
+  tr.dataset.legajo = e.legajo;
+  tr.dataset.tipo = 'FIJO';
+
+  const conv = (e.convenio || '').toLowerCase();
+  let convLabel = getConvLabel(e.convenio);
+  const esCamionero = conv.includes('camionero');
+
+  let fijoCode = '';
+  let fijoCodeSab = '';
+  if(e.horario){
+    fijoCode = horarioToCode(e.horario);
+    if(esCamionero && fijoCode){
+      fijoCodeSab = calcMedioTurno(fijoCode);
+    }
+  }
+
+  // Armar el horario "habitual" (Lun-Dom) según convenio, como punto de partida
+  const dias = ['lun','mar','mie','jue','vie','sab','dom'];
+  const diasCap = ['Lun','Mar','Mié','Jue','Vie','Sab','Dom'];
+  const horarioHabitual = {};
+  dias.forEach((d, i) => {
+    if(!fijoCode){ horarioHabitual[diasCap[i]] = ''; return; }
+    if(d === 'dom') horarioHabitual[diasCap[i]] = 'FRANCO';
+    else if(d === 'sab' && esCamionero && fijoCodeSab) horarioHabitual[diasCap[i]] = fijoCodeSab;
+    else horarioHabitual[diasCap[i]] = fijoCode;
+  });
+
+  // Si ya se envió un cambio puntual para esta semana, ese es el estado real vigente
+  const periodoStr = getPeriodoStr();
+  const estadoPrevio = getEstadoPrevioRotativo(e.legajo, periodoStr);
+  const hayHistorialSemana = estadoPrevio !== null;
+  tr.dataset.hayHistorial = '1'; // FIJO siempre tiene un "original" de referencia (habitual o de la semana)
+
+  // Estado vigente = habitual, pisado por lo que ya se haya enviado esta semana puntual
+  const estadoVigente = Object.assign({}, horarioHabitual, estadoPrevio || {});
+
+  let cells = `
+    <td>${e.legajo}</td>
+    <td style="max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${e.nombre}">${e.nombre}</td>
+    <td style="font-size:11px;color:var(--mid);max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${e.tarea||''}">${e.tarea||'—'}</td>
+    <td><span class="tag tag-fijo">FIJO</span></td>
+    <td style="font-size:10px;color:var(--dim)">${convLabel}</td>
+    <td style="text-align:center"><button onclick="copiarLunesAFila(this)" style="background:none;border:1px solid var(--border);border-radius:4px;color:var(--c);cursor:pointer;font-size:12px;padding:2px 6px" title="Copiar Lunes a toda la semana">→</button></td>
+  `;
+
+  dias.forEach((d, i) => {
+    let selOpts = opts;
+    const valorOriginal = estadoVigente[diasCap[i]] || '';
+
+    if(valorOriginal){
+      if(!selOpts.includes(`value="${valorOriginal}"`)){
+        const disp = codeToDisplay(valorOriginal);
+        selOpts += `<option value="${valorOriginal}" selected>${disp}</option>`;
+      } else {
+        selOpts = selOpts.replace(`value="${valorOriginal}"`, `value="${valorOriginal}" selected`);
+      }
+    }
+    cells += `<td><select class="turno-sel" data-dia="${d}" data-original="${valorOriginal}" onchange="calcHoras(this);marcarCambioFijo(this)">${selOpts}</select></td>`;
+  });
+
+  // Calcular horas iniciales según el estado vigente
+  let hsIniciales = 0;
+  diasCap.forEach(dc => {
+    if(estadoVigente[dc]) hsIniciales += calcHorasTurno(estadoVigente[dc]);
+  });
+
+  cells += `<td style="text-align:center;font-weight:700;font-size:11px" class="hs-total">${hsIniciales > 0 ? hsIniciales.toFixed(0) : '0'}</td>`;
+  cells += hayHistorialSemana
+    ? `<td><span class="tag tag-dev estado-tag" style="font-size:9px">CAMBIO YA ENVIADO</span></td>`
+    : `<td><span class="tag tag-fijo estado-tag" style="font-size:9px">SIN CAMBIOS</span></td>`;
+
+  tr.innerHTML = cells;
+  return {tr, hs: hsIniciales};
+}
+
+// Detecta cambios en cualquier fila (FIJO o ROTATIVO) y actualiza el estado visual
+function marcarCambioFijo(sel){
+  const tr = sel.closest('tr');
+  const selects = tr.querySelectorAll('.turno-sel');
+  const hayHistorial = tr.dataset.hayHistorial === '1';
+
+  let hayCambio = false;
+  let hayAlgoCargado = false;
+  selects.forEach(s => {
+    const original = s.dataset.original || '';
+    if(s.value) hayAlgoCargado = true;
+    if(s.value !== original) hayCambio = true;
+  });
+
+  const estadoTag = tr.querySelector('.estado-tag');
+  if(!estadoTag) return;
+
+  if(!hayCambio && !hayHistorial && !hayAlgoCargado){
+    // ROTATIVO nuevo, sin nada cargado todavía
+    estadoTag.textContent = 'PENDIENTE';
+    estadoTag.className = 'tag tag-pend estado-tag';
+  } else if(hayCambio){
+    estadoTag.textContent = hayHistorial ? 'MODIFICADO' : 'A ENVIAR';
+    estadoTag.className = 'tag tag-dev estado-tag';
+  } else {
+    estadoTag.textContent = 'SIN CAMBIOS';
+    estadoTag.className = 'tag tag-fijo estado-tag';
+  }
+  estadoTag.style.fontSize = '9px';
+}
+
+function getConvLabel(convenio){
+  const conv = (convenio || '').toLowerCase();
+  if(conv.includes('comercio')) return 'COM';
+  if(conv.includes('camionero')) return 'CAM';
+  if(conv.includes('fuera')) return 'FDC';
+  return '—';
+}
+
+// Calcular medio turno (misma hora de entrada + 4hs) para sábados camioneros
+// "06001400" → "06001000"
+function calcMedioTurno(codigo){
+  if(!codigo || codigo.length !== 8) return '';
+  const h1 = parseInt(codigo.substring(0,2));
+  const m1 = parseInt(codigo.substring(2,4));
+  let minFin = (h1 * 60 + m1) + 240; // +4 horas
+  const h2 = Math.floor(minFin / 60) % 24;
+  const m2 = minFin % 60;
+  return codigo.substring(0,4) + String(h2).padStart(2,'0') + String(m2).padStart(2,'0');
+}
+
+// Convertir horario texto → código turno
+// "06.00 a 14.00" → "06001400"
+// "14:00 a 22:00" → "14002200"
+// "6.00 a 14.00"  → "06001400"
+function horarioToCode(horario){
+  if(!horario || horario.toLowerCase() === 'rotativo') return '';
+  // Extraer las dos horas del formato "HH.MM a HH.MM" o "HH:MM a HH:MM"
+  const match = horario.match(/(\d{1,2})[.:](\d{2})\s*a\s*(\d{1,2})[.:](\d{2})/i);
+  if(!match) return '';
+  const h1 = match[1].padStart(2,'0');
+  const m1 = match[2];
+  const h2 = match[3].padStart(2,'0');
+  const m2 = match[4];
+  return h1 + m1 + h2 + m2;
+}
+
+// Convertir código turno → formato legible para mostrar
+// "06001400" → "06:00 a 14:00"
+function codeToDisplay(codigo){
+  if(!codigo || codigo.length !== 8 || isNaN(codigo)) return codigo;
+  return codigo.substring(0,2) + ':' + codigo.substring(2,4) + ' a ' + codigo.substring(4,6) + ':' + codigo.substring(6,8);
+}
+
+function clearTable(){
+  document.getElementById('pl-k1').textContent = '0';
+  document.getElementById('pl-k2').textContent = '0';
+  document.getElementById('pl-k3').textContent = '0';
+  document.getElementById('pl-count').textContent = '0 empleados';
+  document.getElementById('pl-body').innerHTML = '<tr><td colspan="15" style="text-align:center;padding:24px;color:var(--dim)">Seleccioná sector y tarea</td></tr>';
+}
+
+// Calcular horas de un turno código HHMMHHMM
+function calcHorasTurno(codigo){
+  if(!codigo || codigo === 'FRANCO' || codigo === 'F-COMP') return 0;
+  if(codigo.length !== 8 || isNaN(codigo)) return 0;
+  const h1 = parseInt(codigo.substring(0,2));
+  const m1 = parseInt(codigo.substring(2,4));
+  const h2 = parseInt(codigo.substring(4,6));
+  const m2 = parseInt(codigo.substring(6,8));
+  let inicio = h1 * 60 + m1;
+  let fin = h2 * 60 + m2;
+  if(fin <= inicio) fin += 24 * 60; // turno nocturno
+  return (fin - inicio) / 60;
+}
+
+function calcHoras(sel){
+  const tr = sel.closest('tr');
+  const selects = tr.querySelectorAll('.turno-sel');
+  let total = 0;
+  selects.forEach(s => {
+    total += calcHorasTurno(s.value);
+  });
+  tr.querySelector('.hs-total').textContent = total > 0 ? total.toFixed(0) : '0';
+
+  // Recalcular total general
+  let grandTotal = 0;
+  document.querySelectorAll('#pl-body .hs-total').forEach(el => {
+    grandTotal += parseFloat(el.textContent) || 0;
+  });
+
+  actualizarCobertura();
+}
+
+// ─── COBERTURA POR DÍA Y HORARIO ─────────────────────
+function toggleCobertura(){
+  const body = document.getElementById('pl-cobertura-body');
+  const toggle = document.getElementById('pl-cobertura-toggle');
+  const abierto = body.style.display !== 'none';
+  body.style.display = abierto ? 'none' : 'block';
+  toggle.textContent = abierto ? '▼ Ver' : '▲ Ocultar';
+}
+
+function actualizarCobertura(){
+  const cont = document.getElementById('pl-cobertura-contenido');
+  if(!cont) return;
+
+  const rows = document.querySelectorAll('#pl-body tr[data-legajo]');
+  if(rows.length === 0){
+    cont.innerHTML = 'Seleccioná sector para ver cobertura';
+    return;
+  }
+
+  const diasLabel = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+
+  // cobertura[tipo][codigo] = [cant_lun, cant_mar, ..., cant_dom]
+  const cobertura = { FIJO: {}, ROTATIVO: {} };
+
+  rows.forEach(tr => {
+    const tipo = tr.dataset.tipo;
+    const selects = tr.querySelectorAll('.turno-sel');
+    selects.forEach((s, i) => {
+      const val = s.value;
+      if(!val) return; // sin cargar, no cuenta
+      if(!cobertura[tipo][val]) cobertura[tipo][val] = [0,0,0,0,0,0,0];
+      cobertura[tipo][val][i]++;
+    });
+  });
+
+  function ordenarCodigos(obj){
+    return Object.keys(obj).sort((a,b) => {
+      const aEspecial = (a === 'FRANCO' || a === 'F-COMP');
+      const bEspecial = (b === 'FRANCO' || b === 'F-COMP');
+      if(aEspecial && !bEspecial) return 1;
+      if(!aEspecial && bEspecial) return -1;
+      return a.localeCompare(b);
+    });
+  }
+
+  function tablaHTML(titulo, colorVar, datos){
+    const codigos = ordenarCodigos(datos);
+    if(codigos.length === 0){
+      return `<div style="margin-bottom:14px"><div style="font-size:11px;font-weight:700;color:${colorVar};text-transform:uppercase;margin-bottom:6px">${titulo}</div><div style="font-size:11px;color:var(--dim)">Sin datos cargados</div></div>`;
+    }
+    let html = `<div style="margin-bottom:14px">
+      <div style="font-size:11px;font-weight:700;color:${colorVar};text-transform:uppercase;margin-bottom:6px">${titulo}</div>
+      <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse">
+      <thead><tr>
+        <th style="text-align:left;padding:5px 8px;font-size:10px;color:var(--dim);border-bottom:1px solid var(--border)">Horario</th>
+        ${diasLabel.map(d => `<th style="padding:5px 6px;font-size:10px;color:var(--dim);border-bottom:1px solid var(--border);text-align:center">${d}</th>`).join('')}
+        <th style="padding:5px 6px;font-size:10px;color:var(--dim);border-bottom:1px solid var(--border);text-align:center">Total</th>
+      </tr></thead><tbody>`;
+
+    codigos.forEach(cod => {
+      const conteos = datos[cod];
+      const total = conteos.reduce((a,b) => a+b, 0);
+      const label = (cod === 'FRANCO' || cod === 'F-COMP') ? cod : codeToDisplay(cod);
+      html += `<tr>
+        <td style="padding:5px 8px;font-size:11px;color:var(--text);white-space:nowrap">${label}</td>
+        ${conteos.map(c => `<td style="padding:5px 6px;font-size:11.5px;text-align:center;font-weight:${c>0?'700':'400'};color:${c>0?'var(--text)':'var(--dim)'}">${c>0?c:'—'}</td>`).join('')}
+        <td style="padding:5px 6px;font-size:11.5px;text-align:center;font-weight:700;color:${colorVar}">${total}</td>
+      </tr>`;
+    });
+
+    html += '</tbody></table></div></div>';
+    return html;
+  }
+
+  cont.innerHTML =
+    tablaHTML('Fijos', 'var(--c)', cobertura.FIJO) +
+    tablaHTML('Rotativos', 'var(--w)', cobertura.ROTATIVO);
+}
+
+// ─── VALIDACIÓN ──────────────────────────────────────
+function plValidarYEnviar(){
+  const rows = document.querySelectorAll('#pl-body tr[data-legajo]');
+  if(rows.length === 0){
+    showToast('No hay empleados cargados para enviar', 'error');
+    return;
+  }
+
+  const warnings = [];
+  let rotativosNuevos = 0;      // rotativos sin historial, primera carga
+  let rotativosModificados = 0; // rotativos con historial, cambio puntual
+  let rotativosSinTocar = 0;
+  let fijosModificados = 0;
+
+  rows.forEach(tr => {
+    const legajo = tr.dataset.legajo;
+    const tipo = tr.dataset.tipo;
+    const nombre = tr.children[1].textContent;
+    const selects = tr.querySelectorAll('.turno-sel');
+    const totalHs = parseFloat(tr.querySelector('.hs-total').textContent) || 0;
+    const hayHistorial = tr.dataset.hayHistorial === '1';
+
+    let hayCambio = false;
+    let diasCambiados = 0;
+    selects.forEach(s => {
+      if(s.value !== (s.dataset.original || '')){
+        hayCambio = true;
+        diasCambiados++;
+      }
+    });
+
+    if(tipo === 'ROTATIVO'){
+      if(!hayCambio){
+        rotativosSinTocar++;
+        return; // nada nuevo para este empleado, se omite
+      }
+
+      if(hayHistorial){
+        // Edición puntual sobre una semana ya enviada: solo se manda el/los día(s) tocado(s)
+        rotativosModificados++;
+        warnings.push(`${nombre}: cambio en ${diasCambiados} día(s) sobre planificación ya enviada`);
+      } else {
+        // Primera carga de la semana: validar completitud
+        let vacios = 0;
+        selects.forEach(s => { if(!s.value) vacios++; });
+        if(vacios > 0){
+          warnings.push(`${nombre} (${legajo}): Tiene ${vacios} día(s) sin turno`);
+        }
+        const convEl = tr.children[4].textContent;
+        let hsEsperadas = 48;
+        if(convEl === 'CAM') hsEsperadas = 44;
+        if(convEl === 'FDC') hsEsperadas = 40;
+        if(totalHs > 0 && totalHs < hsEsperadas * 0.8){
+          warnings.push(`${nombre}: ${totalHs}hs (esperadas ~${hsEsperadas}hs)`);
+        }
+        rotativosNuevos++;
+      }
+
+    } else if(tipo === 'FIJO'){
+      if(hayCambio){
+        fijosModificados++;
+      }
+    }
+  });
+
+  // Mostrar resultado
+  const valDiv = document.getElementById('pl-validacion');
+  valDiv.style.display = 'block';
+  const totalEnviar = rotativosNuevos + rotativosModificados + fijosModificados;
+
+  if(totalEnviar === 0){
+    valDiv.innerHTML = `<div style="color:var(--w);font-weight:700">No hay nada para enviar. Cargá turnos a los rotativos o modificá algún horario.</div>`;
+    showToast('No hay cambios para enviar', 'error');
+  } else {
+    let html = `<div style="color:var(--c);font-weight:700;margin-bottom:8px">Validación correcta</div>`;
+    html += `<div style="font-size:13px;color:var(--text);margin-bottom:8px">`;
+    if(rotativosNuevos > 0) html += `<strong>${rotativosNuevos}</strong> rotativo(s) — semana completa (primera carga)<br>`;
+    if(rotativosModificados > 0) html += `<strong>${rotativosModificados}</strong> rotativo(s) — solo el/los día(s) modificado(s)<br>`;
+    if(fijosModificados > 0) html += `<strong>${fijosModificados}</strong> fijo(s) con cambio de horario<br>`;
+    if(rotativosSinTocar > 0) html += `<span style="color:var(--dim)">${rotativosSinTocar} rotativo(s) sin cambios (se omiten)</span><br>`;
+    html += `Total a enviar: <strong>${totalEnviar}</strong> registro(s)</div>`;
+    if(warnings.length > 0){
+      html += `<div style="color:var(--w);font-weight:700;margin-top:8px">Detalle</div><div style="font-size:12px;color:var(--mid)">${warnings.join('<br>')}</div>`;
+    }
+    html += `<div style="margin-top:16px"><button class="btn-primary" onclick="plConfirmarEnvio()">Confirmar planificación</button></div>`;
+    valDiv.innerHTML = html;
+    showToast(`Validación OK: ${totalEnviar} registro(s) listos `, 'success');
+  }
+}
+
+async function plConfirmarEnvio(){
+  const rows = document.querySelectorAll('#pl-body tr[data-legajo]');
+  const sector = document.getElementById('pl-sector').value;
+  const tarea = document.getElementById('pl-tarea').value;
+  const fechaInput = document.getElementById('pl-fecha').value;
+
+  // Generar ID único: PLA-YYYYMMDD-XXX
+  const now = new Date();
+  const idBase = 'PLA-' + now.getFullYear() +
+    String(now.getMonth()+1).padStart(2,'0') +
+    String(now.getDate()).padStart(2,'0') + '-' +
+    String(now.getHours()).padStart(2,'0') +
+    String(now.getMinutes()).padStart(2,'0');
+
+  // Período: fecha lunes al domingo
+  const periodo = semanaFechas.length >= 7
+    ? formatDateInput(semanaFechas[0]) + '/' + formatDateInput(semanaFechas[6])
+    : fechaInput;
+
+  // Recopilar filas a enviar
+  const filas = [];
+  const dias = ['lun','mar','mie','jue','vie','sab','dom'];
+
+  rows.forEach(tr => {
+    const tipo = tr.dataset.tipo;
+    const selects = tr.querySelectorAll('.turno-sel');
+
+    let hayCambio = false;
+    selects.forEach(s => {
+      if(s.value !== (s.dataset.original || '')) hayCambio = true;
+    });
+    if(!hayCambio) return; // nada para este empleado
+
+    // Buscar datos del empleado en plEmpleados
+    const legajo = tr.dataset.legajo;
+    const emp = plEmpleados.find(e => e.legajo === legajo) || {};
+
+    const fila = {
+      legajo: legajo,
+      nombre: emp.nombre || tr.children[1].textContent,
+      tipo: tipo,
+      convenio: emp.convenio || '',
+      ubicacion: emp.ubicacion || '',
+      horarioBase: emp.horario || '',
+    };
+
+    // Regla única: solo se manda el valor de un día si es distinto a lo que ya regía
+    // (el original puede ser el horario habitual, lo último enviado esa semana, o vacío
+    // si es la primera carga). Los días sin cambio quedan vacíos y no se reescriben.
+    selects.forEach((s, i) => {
+      const original = s.dataset.original || '';
+      fila[dias[i]] = (s.value !== original) ? s.value : '';
+    });
+
+    filas.push(fila);
+  });
+
+  if(filas.length === 0){
+    showToast('No hay datos para enviar', 'error');
+    return;
+  }
+
+  // Mostrar loading
+  const valDiv = document.getElementById('pl-validacion');
+  valDiv.innerHTML = '<div style="display:flex;align-items:center;gap:12px;padding:8px"><div class="spinner" style="width:20px;height:20px;border-width:2px"></div><span style="color:var(--mid)">Enviando planificación...</span></div>';
+
+  // Enviar al Apps Script
+  const payload = {
+    action: 'guardarPlanificacion',
+    id: idBase,
+    meta: {
+      supervisor: currentUser ? (currentUser.nombreReal || currentUser.nombre) : 'Desconocido',
+      sector: sector,
+      tarea: tarea || '',
+      periodo: periodo,
+    },
+    filas: filas,
+  };
+
+  try {
+    const res = await fetch(DATA_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(conToken(payload)),
+    });
+
+    // Apps Script redirige, usar mode no-cors como fallback
+    // Intentar leer respuesta
+    let result;
+    try {
+      result = await res.json();
+    } catch(e) {
+      // Si no puede parsear JSON (por redirect de Apps Script), asumir éxito
+      result = { success: true, id: idBase, filasEscritas: filas.length };
+    }
+
+    if(result.error){
+      valDiv.innerHTML = `<div style="color:var(--d);font-weight:700">Error: ${result.error}</div>`;
+      showToast('Error al enviar: ' + result.error, 'error');
+    } else {
+      // Generar archivo para el sistema
+      const archivoBtn = generarArchivoSistema(filas);
+      valDiv.innerHTML = `<div style="color:var(--c);font-weight:700;margin-bottom:8px">Planificación confirmada</div>
+        <div style="font-size:13px;color:var(--text);margin-bottom:12px">
+          ID: <strong>${idBase}</strong><br>
+          ${filas.length} empleados registrados como <span class="tag tag-ok">CONFIRMADO</span>
+        </div>
+        <div id="descarga-sistema"></div>`;
+      document.getElementById('descarga-sistema').appendChild(archivoBtn);
+      showToast('Planificación confirmada ', 'success');
+
+      // Recargar planificaciones para que aparezcan en Aprobaciones
+      try {
+        const r = await hojaResp('Planificacion');
+        const d = await r.json();
+        if(d && Array.isArray(d)) plPlanificaciones = d;
+      } catch(e){}
+    }
+
+  } catch(err) {
+    // Fetch con mode cors puede fallar con Apps Script, intentar con no-cors
+    try {
+      await fetch(DATA_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(conToken(payload)),
+      });
+      const archivoBtn2 = generarArchivoSistema(filas);
+      valDiv.innerHTML = `<div style="color:var(--c);font-weight:700;margin-bottom:8px">Planificación enviada</div>
+        <div style="font-size:13px;color:var(--text);margin-bottom:12px">
+          ID: <strong>${idBase}</strong><br>
+          ${filas.length} empleados registrados como <span class="tag tag-ok">CONFIRMADO</span><br>
+          <span style="color:var(--dim);font-size:11px">Verificá en la hoja Planificacion de Google Sheets que se hayan guardado.</span>
+        </div>
+        <div id="descarga-sistema2"></div>`;
+      document.getElementById('descarga-sistema2').appendChild(archivoBtn2);
+      showToast('Planificación enviada ', 'success');
+    } catch(err2) {
+      valDiv.innerHTML = `<div style="color:var(--d);font-weight:700">Error de conexión: ${err2.message}</div>
+        <div style="color:var(--mid);font-size:12px;margin-top:8px">Verificá tu conexión a internet e intentá de nuevo.</div>`;
+      showToast('Error de conexión', 'error');
+    }
+  }
+}
+
+function plGuardarBorrador(){
+  showToast('Borrador guardado localmente', 'success');
+  // Guardar en localStorage como backup temporal
+  try {
+    const rows = document.querySelectorAll('#pl-body tr[data-legajo]');
+    const dias = ['lun','mar','mie','jue','vie','sab','dom'];
+    const borrador = [];
+    rows.forEach(tr => {
+      const selects = tr.querySelectorAll('.turno-sel');
+      const entry = { legajo: tr.dataset.legajo, turnos: {} };
+      selects.forEach((s, i) => { entry.turnos[dias[i]] = s.value; });
+      borrador.push(entry);
+    });
+    localStorage.setItem('pl_borrador_' + document.getElementById('pl-sector').value, JSON.stringify(borrador));
+  } catch(e) {
+    console.warn('No se pudo guardar borrador:', e.message);
+  }
+}
+
+// ─── APROBACIONES (RH/Admin) ─────────────────────────
+function renderAprobaciones(){
+  const body = document.getElementById('apr-body');
+
+  if(!plPlanificaciones || plPlanificaciones.length === 0){
+    body.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--dim)">No hay planificaciones registradas aún</td></tr>';
+    document.getElementById('apr-k1').textContent = '0';
+    document.getElementById('apr-k2').textContent = '0';
+    document.getElementById('apr-k3').textContent = '0';
+    document.getElementById('apr-k4').textContent = '0';
+    document.getElementById('apr-count').textContent = '0 registros';
+    return;
+  }
+
+  // Agrupar filas por ID de planificación
+  const grupos = {};
+  plPlanificaciones.forEach(p => {
+    const id = String(p.ID || p.id || '').trim();
+    if(!id) return;
+    if(!grupos[id]){
+      grupos[id] = {
+        id: id,
+        fecha: p.FechaCarga || p.Fecha || '',
+        supervisor: p.Supervisor || '',
+        sector: p.Sector || '',
+        estado: p.Estado || 'CONFIRMADO',
+        empleados: 0,
+      };
+    }
+    grupos[id].empleados++;
+  });
+
+  const lista = Object.values(grupos).sort((a,b) => {
+    // Más reciente primero (por ID que tiene fecha)
+    return b.id.localeCompare(a.id);
+  });
+
+  // Filtrar
+  const estadoFiltro = document.getElementById('apr-estado').value;
+  const sectorFiltro = document.getElementById('apr-sector').value;
+
+  let filtered = lista;
+  if(estadoFiltro) filtered = filtered.filter(g => g.estado === estadoFiltro);
+  if(sectorFiltro) filtered = filtered.filter(g => g.sector === sectorFiltro);
+
+  // KPIs
+  const confirmados = lista.filter(g => g.estado === 'CONFIRMADO').length;
+  const totalPlan = lista.length;
+  const totalEmps = lista.reduce((s,g) => s + g.empleados, 0);
+  const sectoresUnicos = [...new Set(lista.map(g => g.sector))].length;
+
+  document.getElementById('apr-k1').textContent = totalPlan;
+  document.getElementById('apr-k2').textContent = confirmados;
+  document.getElementById('apr-k3').textContent = totalEmps;
+  document.getElementById('apr-k4').textContent = sectoresUnicos;
+  document.getElementById('apr-count').textContent = filtered.length + ' planificaciones';
+
+  if(filtered.length === 0){
+    body.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--dim)">No hay planificaciones con este filtro</td></tr>';
+    return;
+  }
+
+  body.innerHTML = '';
+  filtered.forEach(g => {
+    let tagClass = 'tag-ok';
+    if(g.estado === 'PENDIENTE') tagClass = 'tag-pend';
+    if(g.estado === 'RECHAZADO') tagClass = 'tag-rej';
+    if(g.estado === 'DEVUELTO') tagClass = 'tag-dev';
+
+    // Formatear fecha
+    let fechaDisplay = g.fecha;
+    if(fechaDisplay instanceof Date || (typeof fechaDisplay === 'string' && fechaDisplay.includes('T'))){
+      try {
+        const d = new Date(fechaDisplay);
+        fechaDisplay = String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0') + '/' + d.getFullYear() + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+      } catch(e){}
+    }
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="font-size:11px;font-weight:600">${g.id}</td>
+      <td style="white-space:nowrap;font-size:11px">${fechaDisplay}</td>
+      <td>${g.supervisor}</td>
+      <td>${g.sector}</td>
+      <td style="text-align:center;font-weight:700">${g.empleados}</td>
+      <td><span class="tag ${tagClass}">${g.estado}</span></td>
+    `;
+    body.appendChild(tr);
+  });
+}
+
+function aprFiltrar(){
+  renderAprobaciones();
+}
+
+async function aprAccion(id, nuevoEstado){
+  const emoji = nuevoEstado === 'APROBADO' ? '' : nuevoEstado === 'RECHAZADO' ? '' : '';
+  
+  // Pedir comentario si es rechazo o devolución
+  let comentario = '';
+  if(nuevoEstado === 'RECHAZADO' || nuevoEstado === 'DEVUELTO'){
+    comentario = prompt(`Motivo de ${nuevoEstado === 'RECHAZADO' ? 'rechazo' : 'devolución'}:`);
+    if(comentario === null) return; // Canceló
+  }
+
+  showToast(`${emoji} Procesando...`, 'success');
+
+  const payload = {
+    action: 'actualizarEstado',
+    id: id,
+    estado: nuevoEstado,
+    aprobador: currentUser ? (currentUser.nombreReal || currentUser.nombre) : '',
+    comentario: comentario,
+  };
+
+  try {
+    await fetch(DATA_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(conToken(payload)),
+    });
+
+    showToast(`${emoji} Planificación ${id} → ${nuevoEstado}`, 'success');
+
+    // Recargar planificaciones
+    try {
+      const r = await hojaResp('Planificacion');
+      const d = await r.json();
+      if(d && Array.isArray(d)) plPlanificaciones = d;
+    } catch(e){}
+
+    renderAprobaciones();
+
+  } catch(err) {
+    showToast('Error: ' + err.message, 'error');
+  }
+}
+
+// ─── GRÁFICO DE HORARIOS ─────────────────────────────
+
+let plChartHorarios = null;
+
+function renderChartHorarios(data){
+  const canvas = document.getElementById('pl-chart-horarios');
+  if(!canvas) return;
+
+  // Si Chart.js no llegó a cargar (por ejemplo, un corte de conexión al CDN),
+  // no seguimos: mostramos un aviso en vez de romper el resto de la pantalla.
+  if(typeof Chart === 'undefined'){
+    canvas.parentElement.innerHTML = '<div style="font-size:11px;color:var(--dim);text-align:center;padding:20px 0">No se pudo cargar el gráfico (revisá tu conexión)</div>';
+    return;
+  }
+
+  // Destruir chart anterior si existe
+  if(plChartHorarios){
+    plChartHorarios.destroy();
+    plChartHorarios = null;
+  }
+
+  const colores = ['#002E9D','#0F7B4A','#D97706','#5B7FD6','#E81911','#5fd4f7','#c7f75f','#f75fa8'];
+
+  plChartHorarios = new Chart(canvas, {
+    type: 'doughnut',
+    data: {
+      labels: data.map(d => d[0]),
+      datasets: [{
+        data: data.map(d => d[1]),
+        backgroundColor: data.map((_, i) => colores[i % colores.length]),
+        borderWidth: 0,
+        hoverOffset: 5
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '55%',
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            color: '#4B5563',
+            font: { size: 9 },
+            padding: 6,
+            boxWidth: 8,
+            boxHeight: 8
+          }
+        }
+      }
+    }
+  });
+}
+
+// ─── ACCIONES RÁPIDAS ────────────────────────────────
+
+// Copiar el turno del Lunes a toda la semana (Lun-Sáb mismo turno, Dom FRANCO)
+function copiarLunesAFila(btn){
+  const tr = btn.closest('tr');
+  const selects = tr.querySelectorAll('.turno-sel');
+  if(selects.length < 7) return;
+
+  const turnoLunes = selects[0].value;
+  if(!turnoLunes){
+    showToast('Primero elegí un turno en el Lunes', 'error');
+    return;
+  }
+
+  // Detectar convenio para saber qué hacer con el sábado
+  const convTd = tr.children[4]; // columna Conv.
+  const convLabel = convTd ? convTd.textContent.trim() : '';
+  const esCamionero = convLabel === 'CAM';
+
+  // Mar a Vie = mismo turno que Lunes
+  for(let i = 1; i <= 4; i++){
+    selects[i].value = turnoLunes;
+  }
+
+  // Sábado: camioneros = medio turno, resto = mismo turno
+  if(esCamionero){
+    const medioTurno = calcMedioTurnoCode(turnoLunes);
+    // Buscar si la opción existe, sino agregarla
+    if(medioTurno && !Array.from(selects[5].options).some(o => o.value === medioTurno)){
+      const opt = document.createElement('option');
+      opt.value = medioTurno;
+      opt.textContent = codeToDisplay(medioTurno);
+      selects[5].appendChild(opt);
+    }
+    selects[5].value = medioTurno || turnoLunes;
+  } else {
+    selects[5].value = turnoLunes;
+  }
+
+  // Domingo = FRANCO
+  selects[6].value = 'FRANCO';
+
+  // Recalcular horas
+  calcHoras(selects[0]);
+
+  // Actualizar estado visual (MODIFICADO / A ENVIAR / SIN CAMBIOS)
+  marcarCambioFijo(selects[0]);
+}
+
+// Calcular medio turno para camioneros en sábado
+function calcMedioTurnoCode(codigo){
+  if(!codigo || codigo.length !== 8 || isNaN(codigo)) return codigo;
+  var h1 = parseInt(codigo.substring(0,2));
+  var m1 = parseInt(codigo.substring(2,4));
+  var minFin = (h1 * 60 + m1) + 240; // +4 horas
+  var h2 = Math.floor(minFin / 60) % 24;
+  var m2 = minFin % 60;
+  return codigo.substring(0,4) + String(h2).padStart(2,'0') + String(m2).padStart(2,'0');
+}
+
+// Aplicar un turno a TODOS los rotativos
+function aplicarATodosRotativos(){
+  const turno = document.getElementById('pl-masivo-turno').value;
+  if(!turno){
+    showToast('Seleccioná un turno primero', 'error');
+    return;
+  }
+
+  const rows = document.querySelectorAll('#pl-body tr[data-tipo="ROTATIVO"]');
+  if(rows.length === 0){
+    showToast('No hay rotativos para asignar', 'error');
+    return;
+  }
+
+  rows.forEach(tr => {
+    const selects = tr.querySelectorAll('.turno-sel');
+    // Poner el turno en el Lunes
+    if(selects.length >= 1) selects[0].value = turno;
+    // Usar copiarLunesAFila para completar la semana
+    const btn = tr.querySelector('button');
+    if(btn) copiarLunesAFila(btn);
+  });
+
+  showToast(`Turno ${codeToDisplay(turno)} aplicado a ${rows.length} rotativos`, 'success');
+}
+
+// ─── GENERAR ARCHIVO PARA EL SISTEMA ─────────────────
+// Formato: Legajo | Código | Fecha (sin encabezados, Excel)
+
+// Texto para mostrar un día en la planilla para firmar
+function formatDisplayDia(codigo){
+  if(!codigo) return '';
+  return (codigo === 'FRANCO' || codigo === 'F-COMP') ? codigo : codeToDisplay(codigo);
+}
+
+// ─── PLANILLA PARA FIRMAR (formato papel, para el sector) ─────
+function descargarPlanillaFirma(){
+  const rows = document.querySelectorAll('#pl-body tr[data-legajo]');
+  if(rows.length === 0){
+    showToast('No hay empleados cargados', 'error');
+    return;
+  }
+  if(semanaFechas.length < 7){
+    showToast('Seleccioná una semana primero', 'error');
+    return;
+  }
+  if(typeof XLSX === 'undefined'){
+    showToast('Error: no se pudo cargar el generador de Excel. Revisá tu conexión.', 'error');
+    return;
+  }
+
+  const diasLetra = ['L','M','M','J','V','S','D']; // Lunes a Domingo, según semana de la herramienta
+
+  // Fila 1: encabezado con fechas
+  const fila1 = ['LEGAJO', 'NOMBRE', 'TAREA'];
+  semanaFechas.forEach(f => {
+    fila1.push(String(f.getDate()).padStart(2,'0') + '/' + String(f.getMonth()+1).padStart(2,'0') + '/' + f.getFullYear());
+  });
+  fila1.push('FIRMA', 'ACLARACIÓN');
+
+  // Fila 2: letra del día
+  const fila2 = ['', '', '', ...diasLetra, '', ''];
+
+  const aoa = [fila1, fila2];
+  let totalFilas = 0;
+
+  rows.forEach(tr => {
+    const legajo = tr.dataset.legajo;
+    const nombre = tr.children[1].textContent.trim();
+    const tarea = tr.children[2].textContent.trim();
+    const selects = tr.querySelectorAll('.turno-sel');
+
+    const filaEmpleado = [legajo, nombre, tarea === '—' ? '' : tarea];
+    selects.forEach((s) => {
+      filaEmpleado.push(formatDisplayDia(s.value));
+    });
+    filaEmpleado.push('', ''); // FIRMA, ACLARACION en blanco
+    aoa.push(filaEmpleado);
+    totalFilas++;
+  });
+
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+
+  // Anchos de columna
+  ws['!cols'] = [
+    {wch: 9},  // Legajo
+    {wch: 30}, // Nombre
+    {wch: 20}, // Tarea
+    {wch: 12},{wch: 12},{wch: 12},{wch: 12},{wch: 12},{wch: 12},{wch: 12}, // 7 días
+    {wch: 16}, // Firma
+    {wch: 20}, // Aclaración
+  ];
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Planilla');
+
+  const nombreArchivo = 'planilla_firmar_' + (semanaFechas[0] ? formatDateInput(semanaFechas[0]) : 'export') + '.xlsx';
+  XLSX.writeFile(wb, nombreArchivo);
+
+  showToast(`Planilla para firmar generada (${totalFilas} empleados)`, 'success');
+}
+
+function generarArchivoSistema(filas){
+  const dias = ['lun','mar','mie','jue','vie','sab','dom'];
+  let lineas = [];
+  let htmlRows = '';
+
+  filas.forEach(f => {
+    dias.forEach((d, i) => {
+      const codigo = f[d];
+      if(!codigo) return;
+
+      const fecha = semanaFechas[i];
+      const fechaStr = fecha
+        ? String(fecha.getDate()).padStart(2,'0') + '/' + String(fecha.getMonth()+1).padStart(2,'0') + '/' + fecha.getFullYear()
+        : '';
+
+      lineas.push(f.legajo + '\t' + codigo + '\t' + fechaStr);
+      htmlRows += '<tr><td style="mso-number-format:\\@">' + f.legajo + '</td><td style="mso-number-format:\\@">' + codigo + '</td><td style="mso-number-format:\\@">' + fechaStr + '</td></tr>';
+    });
+  });
+
+  // Generar Excel via HTML table (.xls)
+  const excelHtml = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Planificacion</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head><body><table>' + htmlRows + '</table></body></html>';
+
+  const blob = new Blob([excelHtml], {type: 'application/vnd.ms-excel;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+
+  const container = document.createElement('div');
+  container.style.cssText = 'display:flex;flex-direction:column;gap:8px';
+
+  const btn = document.createElement('a');
+  btn.href = url;
+  btn.download = 'planificacion_' + (semanaFechas[0] ? formatDateInput(semanaFechas[0]) : 'export') + '.xls';
+  btn.className = 'btn-primary';
+  btn.style.cssText = 'display:inline-flex;align-items:center;gap:6px;text-decoration:none;width:fit-content';
+  btn.innerHTML = 'Descargar Excel para el sistema (' + lineas.length + ' registros)';
+  container.appendChild(btn);
+
+  // Preview
+  const preview = document.createElement('div');
+  preview.style.cssText = 'background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px;font-family:monospace;font-size:11px;color:var(--mid);max-height:120px;overflow-y:auto;white-space:pre';
+  preview.textContent = lineas.slice(0, 8).join('\n') + (lineas.length > 8 ? '\n... (' + (lineas.length - 8) + ' filas más)' : '');
+  container.appendChild(preview);
+
+  return container;
+}
+
+// ─── TOAST ───────────────────────────────────────────
+function showToast(msg, type){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + (type || '');
+  setTimeout(() => { t.className = 'toast'; }, 3500);
+}
+
+// Registro de Service Worker para instalar como app (PWA)
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw-planificacion.js').catch(() => {});
+  });
+}
+
+// Si ya había sesión abierta (desde el panel HRnini), entrar directo
+restaurarSesion();
+</script>
+</body>
+</html>
