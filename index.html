@@ -18,6 +18,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <script src="liquidacion.js"></script>
+<script src="excel.js"></script>
+<script src="novedades.js"></script>
 <style>
 :root {
   /* Marca Nini (identidad/guia-de-marca.md): azul #002E9D, rojo #E81911 */
@@ -230,6 +232,58 @@ textarea{resize:vertical;min-height:70px}
   font-size:11px;font-weight:700;flex-shrink:0;overflow:hidden;white-space:nowrap;min-width:30px}
 .notranslate,.av{-webkit-text-fill-color:initial}
 
+/* NOVEDADES */
+.nov .nov-bot{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.nov .sh .nov-bot{margin-top:0}
+.nov .btn{min-height:44px;font-size:13.5px}
+.nov .btn[disabled]{opacity:.6;cursor:wait}
+.nov :is(input,select){min-height:44px}
+.nov :is(input,select,textarea){width:100%;background:var(--surface);border-color:#B9C3D8;font-size:14px}
+.nov label{font-size:13px;text-transform:none;letter-spacing:0;color:var(--text);display:block;margin-bottom:4px}
+.nov .fcard p{font-size:14px}
+.nov .nov-ayuda{font-size:13px;color:var(--dim);margin-top:6px}
+.nov .nov-err{color:var(--d);font-weight:600;font-size:14px;margin-top:12px}
+.nov .nov-link{background:none;border:0;color:inherit;font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;min-height:32px;padding:0 4px}
+.nov input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--a);margin:0;padding:0}
+.nov-barra{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;min-height:44px;margin-bottom:10px}
+.nov .nov-check{display:flex;align-items:center;gap:10px;margin:0;min-height:44px;cursor:pointer}
+.nov-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.nov-chips span{display:inline-flex;align-items:center;background:rgba(0,46,157,.1);color:var(--a);border-radius:9px;padding-left:12px;font-size:13.5px;font-weight:500}
+.nov-chips button{background:none;border:0;color:inherit;font-size:20px;line-height:1;width:40px;height:40px;cursor:pointer}
+.nov-sedes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--surface);border:1px solid var(--border);border-radius:14px;margin-bottom:16px}
+.nov-sedes div{padding:14px 20px}.nov-sedes div+div{border-left:1px solid var(--border)}
+.nov-sedes b{display:block;font-size:28px;line-height:1.25;color:var(--a)}
+.nov-sedes span,.nov-sedes small{display:block;font-size:13px;color:var(--dim)}
+.nov-filtros{display:grid;grid-template-columns:1.6fr 1fr 1fr 1.5fr;gap:10px;margin-bottom:12px}
+.nov-lista{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.nov-g{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1.3fr) minmax(0,1fr) 104px 18px;gap:0 16px;align-items:center;padding:11px 18px;width:100%;text-align:left;font-size:14px}
+.nov-cab{background:var(--surface2);font-size:13px;color:var(--dim);font-weight:500}
+.nov-item{border-top:1px solid var(--border);display:flex;align-items:stretch}
+.nov-sel{width:44px;flex:none;display:flex;align-items:center;justify-content:flex-end}
+.con-sel .nov-cab{padding-left:62px}
+.nov-fila{border:0;background:none;color:inherit;font-family:inherit;cursor:pointer;min-height:62px}
+.nov-fila:hover{background:rgba(0,46,157,.03)}
+.nov-fila:focus-visible{outline:3px solid var(--b);outline-offset:-3px}
+.nov-fila strong{display:block;font-weight:600}.nov-fila small{display:block;font-size:13px;color:var(--dim)}
+.nov-fila svg{width:18px;fill:none;stroke:var(--dim);stroke-width:2}.nov-fila[aria-expanded=true] svg{transform:rotate(180deg)}
+.nov-est{font-size:13px;font-weight:600;color:var(--dim)}.nov-est.pend{color:var(--a)}.nov-est.mal{color:var(--d)}
+.nov-det{background:var(--surface2);border-top:1px solid var(--border);padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:16px 40px;font-size:14px;overflow-wrap:anywhere}
+.nov-det h4{font-size:14px;margin-bottom:4px}.nov-det p+h4{margin-top:12px}.nov-det ul{padding-left:18px}.nov-det .full{grid-column:1/-1}
+.nov-nada{padding:26px 18px;color:var(--dim);font-size:14px}
+.nov-tot td,.nov-tot th{font-size:14px;text-align:right}.nov-tot th{text-transform:none;letter-spacing:0;font-size:13px}
+.nov-tot :is(td,th):first-child{text-align:left}
+@media(max-width:768px){
+.nov{width:calc(100vw - 28px);max-width:100%}
+.nov-sedes div{padding:12px 11px}.nov-filtros{grid-template-columns:1fr 1fr}
+.nov-filtros :first-child,.nov-filtros :last-child{grid-column:1/-1}
+.nov :is(input,select,textarea){font-size:16px}
+.nov-det{grid-template-columns:minmax(0,1fr)}
+.nov-cab{display:none}.nov-item:nth-child(2){border-top:0}
+.nov-g{grid-template-columns:minmax(0,1fr) auto 18px;gap:4px 12px;padding:13px 14px}
+.nov-fila>:nth-child(1){grid-area:1/1}.nov-fila>:nth-child(2){grid-area:2/1/3/4}.nov-fila>:nth-child(3){grid-area:3/1/4/4}
+.nov-fila>:nth-child(4){grid-area:1/2}.nov-fila>:nth-child(5){grid-area:1/3}
+.nov-tot :is(td,th){padding:10px 8px}}
+
 /* EMPTY */
 .empty{text-align:center;padding:40px 20px;color:var(--dim)}
 .empty .em{font-size:36px;margin-bottom:10px}
@@ -387,7 +441,7 @@ function sesionVencida(){
 }
 
 // ─── STATE ────────────────────────────────────────────────────
-let role = null, employees = [], novedades = [], charts = {}, currentUser = null, licencias = [], licenciasLoaded = false, bajas = [], ausenciasRaw = [], ausenciasLoaded = false, sueldos = [], sueldosLoaded = false, _mesesSueldos = [], _mesPrevioSueldos = "", academiaData = null, academiaLoaded = false, adminSucursal = 'ambas';
+let role = null, employees = [], charts = {}, currentUser = null, licencias = [], licenciasLoaded = false, bajas = [], ausenciasRaw = [], ausenciasLoaded = false, sueldos = [], sueldosLoaded = false, _mesesSueldos = [], _mesPrevioSueldos = "", academiaData = null, academiaLoaded = false, adminSucursal = 'ambas';
 let fotosMap = {}; // Legajo → Google Drive FileID
 
 // ─── LOGIN ────────────────────────────────────────────────────
@@ -452,7 +506,7 @@ function doLogout(){
   authToken=null; borrarSesion();
   employees=[]; fotosMap={}; licencias=[]; licenciasLoaded=false; licenciasRaw=null; ausenciasRaw=[]; ausenciasLoaded=false; sueldos=[]; sueldosLoaded=false;
   liqCfg=null; liqUltimo=null; inicioDatos=null; inicioSel=null; inicioVarCache=null; bajasRaw=null; carnetsCache=null;
-  role=null; currentUser=null; novedades=[];
+  role=null; currentUser=null; novReset();
   destroyCharts();
   document.getElementById('app').style.display='none';
   document.getElementById('login').style.display='flex';
@@ -567,10 +621,10 @@ function calcAntig(fechaStr){
 
 // ─── BUILD APP ────────────────────────────────────────────────
 const ROLES = {
-  analyst:    {label:'Analista RRHH',    badge:'ba', tabs:['Inicio','Dashboard','Nómina','Ficha 360','Ausentismo','Licencias','Academia','Planificación Horaria']},
-  supervisor: {label:'Jefe / Supervisor', badge:'bs', tabs:['Inicio','Nómina','Ficha 360','Ausentismo','Licencias','Academia','Planificación Horaria']},
-  director:   {label:'Dirección',         badge:'bd', tabs:['Inicio','Dashboard','Ausentismo','Sueldos','Nómina','Ficha 360','Negociaciones','Academia','Planificación Horaria']},
-  admin:      {label:'Administrador',     badge:'bd', tabs:['Inicio','Dashboard','Nómina','Ficha 360','Ausentismo','Licencias','Sueldos','Negociaciones','Liquidación final','Academia','Planificación Horaria']},
+  analyst:    {label:'Analista RRHH',    badge:'ba', tabs:['Inicio','Dashboard','Nómina','Ficha 360','Ausentismo','Licencias','Novedades','Academia','Planificación Horaria']},
+  supervisor: {label:'Jefe / Supervisor', badge:'bs', tabs:['Inicio','Nómina','Ficha 360','Ausentismo','Licencias','Novedades','Academia','Planificación Horaria']},
+  director:   {label:'Dirección',         badge:'bd', tabs:['Inicio','Dashboard','Ausentismo','Novedades','Sueldos','Nómina','Ficha 360','Negociaciones','Academia','Planificación Horaria']},
+  admin:      {label:'Administrador',     badge:'bd', tabs:['Inicio','Dashboard','Nómina','Ficha 360','Ausentismo','Licencias','Novedades','Sueldos','Negociaciones','Liquidación final','Academia','Planificación Horaria']},
 };
 
 // Íconos de línea (se ven iguales en cualquier dispositivo)
@@ -1576,84 +1630,6 @@ function myTeam(el){
 
 function renderTeamTable(){
   // Función mantenida por compatibilidad (ya no se usa en el flujo principal)
-}
-
-function novedadesTab(el){
-  const sectors=[...new Set(getActiveEmployees().map(e=>e['Sector']))].filter(Boolean).sort();
-  el.innerHTML=`<div class="sec active">
-  <div class="sh"><div><h2>Cargar Novedad</h2><p>Informá situaciones de tu equipo</p></div></div>
-  <div class="fcard">
-    <h3>Nueva Novedad de Personal</h3>
-    <div class="fgrid">
-      <div class="fg"><label>Sector</label>
-        <select id="nov-sec" onchange="loadEmpSelect()">
-          <option value="">Seleccioná sector...</option>
-          ${sectors.map(s=>`<option value="${s}">${s}</option>`).join('')}
-        </select>
-      </div>
-      <div class="fg"><label>Empleado</label>
-        <select id="nov-emp"><option value="">Primero seleccioná sector</option></select>
-      </div>
-      <div class="fg"><label>Tipo de Novedad</label>
-        <select id="nov-tipo">
-          <option value="">Seleccionar...</option>
-          <option>Ausencia justificada</option><option>Ausencia injustificada</option>
-          <option>Licencia médica</option><option>Licencia por maternidad/paternidad</option>
-          <option>Vacaciones</option><option>Cambio de horario</option>
-          <option>Cambio de área</option><option>Accidente de trabajo</option><option>Otro</option>
-        </select>
-      </div>
-      <div class="fg"><label>Fecha de inicio</label><input type="date" id="nov-desde" value="${todayStr()}"></div>
-      <div class="fg"><label>Fecha de fin (si aplica)</label><input type="date" id="nov-hasta"></div>
-      <div class="fg"><label>Días estimados</label><input type="number" id="nov-dias" placeholder="Ej: 3" min="1"></div>
-      <div class="fg full"><label>Observaciones</label><textarea id="nov-obs" placeholder="Detalles adicionales..."></textarea></div>
-    </div>
-    <div class="brow"><button class="btn bts" onclick="clearNov()">Limpiar</button><button class="btn btp" onclick="submitNov()">Enviar a RRHH →</button></div>
-  </div>
-  <div class="tcard">
-    <div class="thead"><h3>Novedades enviadas este mes</h3></div>
-    <div id="nov-list">${novListHTML()}</div>
-  </div></div>`;
-}
-
-function loadEmpSelect(){
-  const sec=document.getElementById('nov-sec').value;
-  const team=getActiveEmployees().filter(e=>e['Sector']===sec);
-  const sel=document.getElementById('nov-emp');
-  sel.innerHTML=`<option value="">Seleccionar empleado...</option>`+
-    team.map(e=>`<option value="${e['Legajo']}">${e['Nombre']||'?'} (Leg. ${e['Legajo']})</option>`).join('');
-}
-
-function novListHTML(){
-  if(!novedades.length) return `<div class="empty"><div class="em"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l2.5-7h13L21 13v6H3z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/></svg></div><p>Aún no enviaste novedades</p></div>`;
-  return `<table><thead><tr><th>Empleado</th><th>Sector</th><th>Tipo</th><th>Desde</th><th>Días</th><th>Estado</th></tr></thead>
-  <tbody>${novedades.map(n=>`<tr>
-    <td><strong>${n.nombre}</strong></td><td style="color:var(--mid)">${n.sector}</td>
-    <td>${n.tipo}</td><td>${n.desde}</td>
-    <td>${n.dias||'-'}</td><td><span class="pill pb">Enviado</span></td>
-  </tr>`).join('')}</tbody></table>`;
-}
-
-function submitNov(){
-  const sec=document.getElementById('nov-sec').value;
-  const empSel=document.getElementById('nov-emp');
-  const tipo=document.getElementById('nov-tipo').value;
-  const desde=document.getElementById('nov-desde').value;
-  const hasta=document.getElementById('nov-hasta').value;
-  const dias=document.getElementById('nov-dias').value;
-  const obs=document.getElementById('nov-obs').value;
-  if(!sec||!empSel.value||!tipo||!desde){alert('Completá los campos obligatorios');return;}
-  const nombre=empSel.options[empSel.selectedIndex].text.split('(')[0].trim();
-  novedades.push({nombre,sector:sec,tipo,desde,hasta,dias,obs});
-  document.getElementById('nov-list').innerHTML=novListHTML();
-  clearNov();
-  showToast('Novedad enviada a RRHH ✓');
-}
-
-function clearNov(){
-  ['nov-sec','nov-emp','nov-tipo','nov-hasta','nov-obs'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
-  const d=document.getElementById('nov-dias');if(d)d.value='';
-  const f=document.getElementById('nov-desde');if(f)f.value=todayStr();
 }
 
 // ═══════════════════════════════════════════════════════════════
