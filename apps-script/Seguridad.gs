@@ -96,6 +96,9 @@ function doPost(e) {
       return seg_json_(seg_sueldosLegajo_(body.legajo));
     }
 
+    // Novedades del personal (Novedades.gs). Cada acción revisa el rol y el sector adentro.
+    if (/^novedad/.test(accion)) return seg_json_(nov_accion_(usuario, accion, body));
+
     // Acciones de Planificación Horaria (funciones de Código.gs)
     if (accion === 'guardarPlanificacion') {
       if (['admin', 'analyst', 'supervisor'].indexOf(usuario.rol) < 0) return seg_json_({ error: 'Sin permiso', code: 'PERM' });
