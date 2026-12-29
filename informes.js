@@ -40,6 +40,7 @@ function infAlerta(i){
 }
 
 function informesTab(el){
+  infLogo();
   if(role === 'supervisor') return infSupervisor(el);
   return infRrhh(el);
 }
@@ -192,10 +193,18 @@ async function infImprimirId(id){
   infImprimir(i, fotos);
 }
 
+// El logo va dentro del documento: así no depende de que la ventana nueva lo descargue a tiempo.
+let infLogoUrl = '';
+async function infLogo(){
+  if(infLogoUrl) return;
+  try { const b = await (await fetch('nini-logo.png')).blob();
+    infLogoUrl = await new Promise((ok, mal) => { const l = new FileReader(); l.onload = () => ok(l.result); l.onerror = mal; l.readAsDataURL(b); }); } catch(e){}
+}
+
 function infImprimir(i, fotos){
   const w = window.open('', '_blank');
   if(!w) return showToast('El navegador bloqueó la ventana. Permití ventanas emergentes para este sitio.');
-  const logo = new URL('nini-logo.png', location.href).href;
+  const logo = infLogoUrl || new URL('nini-logo.png', location.href).href;
   const ciudad = i['Sucursal'] || 'La Plata';
   const lineas = n => Array.from({length:n}, () => '<div class="ln"></div>').join('');
   w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${escHtml(i.ID)}</title>
@@ -219,7 +228,7 @@ function infImprimir(i, fotos){
   <div class="desc"><b>Descargo del empleado:</b>${lineas(7)}</div>
   <div class="pie"><div>Firma del empleado</div><div>Aclaración</div><div>Fecha</div></div>
   <div class="gen">Generado en HRnini · ${escHtml(i.ID)} · Entregar el original firmado en RRHH</div>
-  <script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);
+  <script>Promise.all([...document.images].map(m=>m.decode().catch(()=>{}))).then(()=>setTimeout(()=>window.print(),200))<\/script></body></html>`);
   w.document.close();
 }
 
