@@ -230,6 +230,45 @@ textarea{resize:vertical;min-height:70px}
   font-size:11px;font-weight:700;flex-shrink:0;overflow:hidden;white-space:nowrap;min-width:30px}
 .notranslate,.av{-webkit-text-fill-color:initial}
 
+/* AUSENTISMO POR SECTOR */
+.axs{margin:22px 0}
+.axs h3{font-size:14px;font-weight:600;margin-bottom:10px}
+.axs-tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.axs-tools input{flex:1 1 200px}.axs-tools label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--dim);white-space:nowrap}
+.axs-tools :is(input,select){min-height:44px;font-size:14px;background:var(--surface);border-color:#B9C3D8}
+.axs-lista{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.axs-g{display:grid;grid-template-columns:minmax(0,1.5fr) 74px 74px minmax(0,1.6fr) 104px 18px;gap:0 16px;align-items:center;padding:10px 18px;width:100%;text-align:left;font-size:14px}
+.una .axs-g{grid-template-columns:minmax(0,1.5fr) minmax(0,2fr) 104px 18px}
+.axs .n{text-align:right;font-variant-numeric:tabular-nums}
+.axs-cab{background:var(--surface2);font-size:13px;color:var(--dim);font-weight:500}
+.axs-fila{border:0;border-top:1px solid var(--border);background:none;color:inherit;font-family:inherit;cursor:pointer;min-height:58px}
+.axs-fila:hover{background:rgba(0,46,157,.03)}.axs-fila:focus-visible{outline:3px solid var(--b);outline-offset:-3px}
+.axs-nom strong{display:block;font-weight:600}.axs-nom small{font-size:13px;color:var(--dim)}
+.axs-nom em{font-style:normal;font-weight:600;color:var(--d);margin-left:6px}
+.axs-tot{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums}.axs-tot b{width:58px;text-align:right;flex:none}
+.axs-pista{flex:1;height:12px;position:relative}.axs-pista i{display:block;height:100%;background:var(--a);border-radius:0 4px 4px 0;min-width:2px}
+.axs-pista u{position:absolute;top:-6px;bottom:-6px;width:2px;background:#1F2937;box-shadow:0 0 0 1.5px #fff}
+.alto .axs-tot b{color:var(--d)}.alto .axs-pista i{background:var(--d)}
+.axs-fila svg{width:18px;fill:none;stroke:var(--dim);stroke-width:2}.axs-fila[aria-expanded=true] svg{transform:rotate(180deg)}
+.axs-l{display:none}
+.axs-det{background:var(--surface2);border-top:1px solid var(--border);padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:20px 40px;font-size:14px}
+.axs-det .full{grid-column:1/-1}.axs-det>div{min-width:0}
+.axs-ev{display:flex;align-items:flex-end;gap:8px;height:130px}.axs-ev div{flex:1;max-width:52px;text-align:center;font-size:12.5px;color:var(--dim)}
+.axs-ev i{display:block;background:#8DA3DC;border-radius:4px 4px 0 0;margin:2px 0 4px}.axs-ev .ya i{background:var(--a)}.axs-ev .ya{color:var(--text);font-weight:600}
+.axs-mo{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 72px;gap:10px;align-items:center;padding:4px 0}.axs-mo i{display:block;height:10px;background:var(--a);border-radius:0 4px 4px 0}
+.axs-pe{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) 72px;gap:4px 14px;padding:8px 0;border-top:1px solid var(--border)}.axs-pe span{color:var(--dim)}.axs-pe b{text-align:right}
+.axs-pie{font-size:13px;color:var(--dim);margin-top:12px;max-width:85ch}.axs-pie p+p{margin-top:5px}
+.axs-nada{padding:26px 18px;color:var(--dim);font-size:14px}
+@media(max-width:768px){.axs{max-width:calc(100vw - 28px)}
+.axs-cab{display:none}.axs-fila:first-of-type{border-top:0}
+.axs-g,.una .axs-g{grid-template-columns:auto auto minmax(0,1fr) 18px;gap:6px 16px;padding:13px 14px}
+.axs-nom{grid-column:1/4}.axs-fila svg{grid-column:4;grid-row:1}
+.axs-tot{grid-column:1/-1;grid-row:2}.axs-tot b{text-align:left;font-size:17px;width:66px}
+.axs-fila .n{text-align:left;font-size:13px}.axs-l{display:block;color:var(--dim)}
+.axs-tools :is(input,select){font-size:16px}
+.axs-det{grid-template-columns:minmax(0,1fr);padding:16px 14px}
+.axs-pe{grid-template-columns:minmax(0,1fr) 72px}.axs-pe span{grid-row:2}}
+
 /* EMPTY */
 .empty{text-align:center;padding:40px 20px;color:var(--dim)}
 .empty .em{font-size:36px;margin-bottom:10px}
@@ -338,6 +377,7 @@ textarea{resize:vertical;min-height:70px}
 
 <div class="toast" id="toast">✓ <span id="tmsg"></span></div>
 
+<script src="ausentismo-sectores.js"></script>
 <script>
 // ─── CONFIG ───────────────────────────────────────────────────
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxmQBrIe-bBFRidksFzWTx2JYf-LrVv7pGKnZdNmoFyOc3PqagjwNq6vavd6sKeQF4vGg/exec";
@@ -2047,6 +2087,8 @@ async function ausentismoTab(el, mesSeleccionado=null){
     <div class="kcard kw"><div class="klbl">Accidentes</div><div class="kval">${d.criticos?d.criticos.filter(c=>c.Motivo==='Accidente').reduce((a,b)=>a+b.count,0):0}</div></div>
   </div>
 
+  <div id="aus-sectores"></div>
+
   <div class="cgrid">
     <div class="cc">
       <div class="ct">Evolución Mensual</div>
@@ -2100,6 +2142,9 @@ async function ausentismoTab(el, mesSeleccionado=null){
   </div>` : ''}
 
   </div>`;
+
+  if(rawFiltrado) axsMostrar(document.getElementById('aus-sectores'), rawFiltrado,
+    getActiveEmployees().filter(e => !sectorLegajos || sectorLegajos.has(String(e['Legajo']||'').trim())), excluir, mesActivo, headcount);
 
   setTimeout(()=>{
     // Evolution chart
