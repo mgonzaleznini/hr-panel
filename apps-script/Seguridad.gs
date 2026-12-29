@@ -99,6 +99,9 @@ function doPost(e) {
     // Novedades del personal (Novedades.gs). Cada acción revisa el rol y el sector adentro.
     if (/^novedad/.test(accion)) return seg_json_(nov_accion_(usuario, accion, body));
 
+    // Informes de empleados (Informes.gs). Cada acción revisa el rol adentro.
+    if (/^informe/.test(accion)) return seg_json_(inf_accion_(usuario, accion, body));
+
     // Acciones de Planificación Horaria (funciones de Código.gs)
     if (accion === 'guardarPlanificacion') {
       if (['admin', 'analyst', 'supervisor'].indexOf(usuario.rol) < 0) return seg_json_({ error: 'Sin permiso', code: 'PERM' });

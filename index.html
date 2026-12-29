@@ -323,6 +323,16 @@ textarea{resize:vertical;min-height:70px}
 .nov-fila>:nth-child(4){grid-area:1/2}.nov-fila>:nth-child(5){grid-area:1/3}
 .nov-tot :is(td,th){padding:10px 8px}}
 
+/* INFORMES */
+.inf-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px;min-width:0}.inf-campos .fg{min-width:0}.inf-campos:empty,#inf-form [hidden]{display:none}
+.inf-campos .full{grid-column:1/-1}
+.inf-ayuda{font-size:12.5px;color:var(--dim);margin-top:5px}
+.inf-texto{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-size:14.5px;line-height:1.6;overflow-wrap:anywhere}
+.inf-texto mark{background:#FFE9C7;color:#7A3E06;border-radius:5px;padding:1px 6px}
+.inf-pedido{width:100%;font-size:13.5px;line-height:1.5;min-height:220px;background:var(--surface)}
+#inf-form :is(input,select,textarea){width:100%;min-width:0;background:var(--surface);border-color:#B9C3D8;font-size:14px}
+@media(max-width:768px){#inf-form :is(input,select,textarea),.inf-pedido{font-size:16px}#inf-modal{padding:8px!important}#inf-form .fgrid{grid-template-columns:minmax(0,1fr)}}
+
 /* EMPTY */
 .empty{text-align:center;padding:40px 20px;color:var(--dim)}
 .empty .em{font-size:36px;margin-bottom:10px}
@@ -432,6 +442,8 @@ textarea{resize:vertical;min-height:70px}
 <div class="toast" id="toast">✓ <span id="tmsg"></span></div>
 
 <script src="ausentismo-sectores.js"></script>
+<script src="informes-modelos.js"></script>
+<script src="informes.js"></script>
 <script>
 // ─── CONFIG ───────────────────────────────────────────────────
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxmQBrIe-bBFRidksFzWTx2JYf-LrVv7pGKnZdNmoFyOc3PqagjwNq6vavd6sKeQF4vGg/exec";
@@ -546,7 +558,7 @@ function doLogout(){
   authToken=null; borrarSesion();
   employees=[]; fotosMap={}; licencias=[]; licenciasLoaded=false; licenciasRaw=null; ausenciasRaw=[]; ausenciasLoaded=false; sueldos=[]; sueldosLoaded=false;
   liqCfg=null; liqUltimo=null; inicioDatos=null; inicioSel=null; inicioVarCache=null; bajasRaw=null; carnetsCache=null;
-  role=null; currentUser=null; novReset();
+  role=null; currentUser=null; novReset(); infDatos=null; infFotosNuevas=[]; document.getElementById('inf-modal')?.remove();
   destroyCharts();
   document.getElementById('app').style.display='none';
   document.getElementById('login').style.display='flex';
@@ -661,10 +673,10 @@ function calcAntig(fechaStr){
 
 // ─── BUILD APP ────────────────────────────────────────────────
 const ROLES = {
-  analyst:    {label:'Analista RRHH',    badge:'ba', tabs:['Inicio','Dashboard','Nómina','Ficha 360','Ausentismo','Licencias','Novedades','Academia','Planificación Horaria']},
-  supervisor: {label:'Jefe / Supervisor', badge:'bs', tabs:['Inicio','Nómina','Ficha 360','Ausentismo','Licencias','Novedades','Academia','Planificación Horaria']},
-  director:   {label:'Dirección',         badge:'bd', tabs:['Inicio','Dashboard','Ausentismo','Novedades','Sueldos','Nómina','Ficha 360','Negociaciones','Academia','Planificación Horaria']},
-  admin:      {label:'Administrador',     badge:'bd', tabs:['Inicio','Dashboard','Nómina','Ficha 360','Ausentismo','Licencias','Novedades','Sueldos','Negociaciones','Liquidación final','Academia','Planificación Horaria']},
+  analyst:    {label:'Analista RRHH',    badge:'ba', tabs:['Inicio','Dashboard','Nómina','Ficha 360','Informes','Ausentismo','Licencias','Novedades','Academia','Planificación Horaria']},
+  supervisor: {label:'Jefe / Supervisor', badge:'bs', tabs:['Inicio','Nómina','Ficha 360','Informes','Ausentismo','Licencias','Novedades','Academia','Planificación Horaria']},
+  director:   {label:'Dirección',         badge:'bd', tabs:['Inicio','Dashboard','Ausentismo','Novedades','Sueldos','Nómina','Ficha 360','Informes','Negociaciones','Academia','Planificación Horaria']},
+  admin:      {label:'Administrador',     badge:'bd', tabs:['Inicio','Dashboard','Nómina','Ficha 360','Informes','Ausentismo','Licencias','Novedades','Sueldos','Negociaciones','Liquidación final','Academia','Planificación Horaria']},
 };
 
 // Íconos de línea (se ven iguales en cualquier dispositivo)
@@ -674,6 +686,7 @@ const TAB_ICONS = {
   'Dashboard': _svg('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
   'Nómina': _svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.6.8 2.6 2.5 3 5.2"/>'),
   'Ficha 360': _svg('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10.5" r="2.5"/><path d="M5.5 16.5c.6-1.8 1.9-2.8 3.5-2.8s2.9 1 3.5 2.8M15 9h3M15 12.5h3"/>'),
+  'Informes': _svg('<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M12 10v4M12 17h.01"/>'),
   'Mi Equipo': _svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'),
   'Novedades': _svg('<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>'),
   'Ausentismo': _svg('<rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M9.5 13.5l5 5M14.5 13.5l-5 5"/>'),
@@ -688,7 +701,7 @@ const TAB_ICON_DEF = _svg('<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/>');
 // Grupos del menú (el orden de los grupos es el del menú)
 const TAB_GROUPS = [
   { nombre: null,          tabs: ['Inicio','Dashboard'] },
-  { nombre: 'Personal',    icono: TAB_ICONS['Nómina'],         tabs: ['Nómina','Ficha 360','Mi Equipo'] },
+  { nombre: 'Personal',    icono: TAB_ICONS['Nómina'],         tabs: ['Nómina','Ficha 360','Informes','Mi Equipo'] },
   { nombre: 'Asistencia',  icono: TAB_ICONS['Ausentismo'],     tabs: ['Ausentismo','Licencias','Novedades'] },
   { nombre: 'Costos',      icono: TAB_ICONS['Sueldos'],        tabs: ['Sueldos'] },
   { nombre: 'Negociación', icono: TAB_ICONS['Negociaciones'],  tabs: ['Negociaciones','Liquidación final'] },
@@ -805,6 +818,7 @@ function renderTab(tab){
     'Dashboard':(el)=>analystDash(el),
     'Nómina':(el)=>nominaTab(el),
     'Ficha 360':(el)=>fichaTab(el),
+    'Informes':(el)=>informesTab(el),
     'Mi Equipo':(el)=>myTeam(el),
     'Novedades':(el)=>novedadesTab(el),
     'Ausentismo':(el)=>ausentismoTab(el),
@@ -1569,9 +1583,10 @@ async function fichaRender(legajo){
     ${esAdmin ? kpi('ka','Último sueldo bruto', serie.length ? fichaPesos(serie[serie.length-1].total) : '-', serie.length ? 'Mes ' + serie[serie.length-1].mes : '') : ''}
     ${esAdmin ? kpi('kd','Sin causa, si fuera hoy', liq ? fichaPesos(liq.escenarios.sinCausa) : '-', liq ? 'Estimación' : '') : ''}
   </div>
-  <div class="cgrid">${ausHtml}${licHtml}${sanHtml}${sueldoHtml}${liqHtml}</div>
+  <div class="cgrid">${ausHtml}${licHtml}${sanHtml}${role !== 'supervisor' ? '<div class="cc" id="ficha-informes" style="grid-column:1/-1"><div class="ct">Informes de supervisores</div><div class="cs">Cargando...</div></div>' : ''}${sueldoHtml}${liqHtml}</div>
   <div style="font-size:11px;color:var(--dim);margin-top:10px">Información confidencial de uso interno de RRHH (Ley 25.326 de protección de datos personales).</div>`;
 
+  if(role !== 'supervisor') infFichaBloque(legajo);
   if(serie.length && document.getElementById('ficha-ch-sueldo')){
     if(charts.fichaSueldo) charts.fichaSueldo.destroy();
     charts.fichaSueldo = new Chart(document.getElementById('ficha-ch-sueldo'), { type:'line',
@@ -3836,6 +3851,7 @@ async function inicioTab(el){
   }
   inicioDatos = inicioCalcular(varData, topes, carnets);
   if(['admin','director','analyst'].includes(role)) inicioDatos.reserva = reservaCalcular(inicioDatos.emps, cargasMap);
+  if(role !== 'supervisor') inicioDatos.informes = await infCargar(true).then(() => infDeSucursal()).catch(e => { console.warn('informes', e.message); return null; });
   inicioRender(aviso);
 }
 
@@ -3843,7 +3859,7 @@ function inicioRender(aviso){
   const D = inicioDatos; if(!D) return;
   const body = document.getElementById('inicio-body'); if(!body) return;
   const esAdmin = role === 'admin';
-  const card = (id, nivel, cant, texto, accion) => {
+  const card = (id, nivel, cant, texto, accion, ir) => {
     const col = { urgente: 'var(--rojo)', atencion: 'var(--w)', dato: 'var(--a)', ok: 'var(--c)' }[nivel];
     const etq = { urgente: 'Urgente', atencion: 'Atención', dato: 'Dato a actualizar', ok: 'Al día' }[nivel];
     const sel = inicioSel === id;
@@ -3851,13 +3867,18 @@ function inicioRender(aviso){
       <span style="font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:${col}">${cant ? etq : 'Al día'}</span>
       <span style="font-size:30px;font-weight:700;line-height:1.1">${cant}</span>
       <span style="font-size:13px;color:var(--text);line-height:1.4;flex:1">${texto}</span>
-      ${cant ? `<button class="btn bts" style="align-self:flex-start;margin-top:6px" onclick="inicioVer('${id}')">${sel ? 'Ocultar' : accion} </button>` : ''}
+      ${cant ? `<button class="btn bts" style="align-self:flex-start;margin-top:6px" onclick="${ir || `inicioVer('${id}')`}">${sel ? 'Ocultar' : accion} </button>` : ''}
     </div>`;
   };
   const cards = [
     card('prueba', D.pruebaVence.length ? 'urgente' : 'ok', D.pruebaVence.length, 'períodos de prueba vencen en los próximos 30 días', 'Ver quiénes'),
     card('hitos', D.hitos.length ? 'atencion' : 'ok', D.hitos.length, 'personas cumplen 5, 10 o 20 años en los próximos 30 días (cambian preaviso o vacaciones)', 'Ver quiénes'),
   ];
+  if(D.informes){
+    const ab = D.informes.filter(i => i['Estado'] === 'Generado' || i['Estado'] === 'Recibido'), fuera = ab.filter(infAlerta).length;
+    cards.unshift(card('informes', fuera ? 'urgente' : ab.length ? 'atencion' : 'ok', ab.length,
+      (ab.length === 1 ? 'informe de supervisores sin resolver' : 'informes de supervisores sin resolver') + (fuera ? ` · <strong style="color:var(--rojo)">${fuera} fuera de plazo</strong>` : ''), 'Ver informes', "irATab('Informes')"));
+  }
   if(D.carnetsOk && (D.carnetPend.length || D.emps.some(e => { const st = carnetEstado(e, carnetsCache); return st && st.requiere === 'SI'; }))){
     const rec = D.carnetPend.filter(x => x.reciente).length;
     cards.push(card('carnets', D.carnetPend.length ? 'atencion' : 'ok', D.carnetPend.length,
