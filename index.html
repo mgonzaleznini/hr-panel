@@ -660,8 +660,10 @@ const EXTERNAL_TABS = {
   'Planificación Horaria': 'planificacion-horaria.html'
 };
 
+const tabsDelRol = () => ROLES[role].tabs.filter(t => t !== 'Novedades' || novVisible());
+
 function buildApp(){
-  const r=ROLES[role];
+  const r={ ...ROLES[role], tabs:tabsDelRol() };
   const b=document.getElementById('rbadge');
   const userName = currentUser ? (currentUser.nombreReal||currentUser.nombre||r.label) : r.label;
   b.textContent=userName; b.className='rbadge '+r.badge;
@@ -3840,7 +3842,7 @@ function inicioRender(aviso){
     ['Nómina','Buscar en la nómina'],
     ['Ausentismo','Ver el ausentismo'],
     ['Planificación Horaria','Planificación horaria'],
-  ].filter(([t]) => ROLES[role].tabs.includes(t));
+  ].filter(([t]) => tabsDelRol().includes(t));
 
   body.innerHTML = `
     ${aviso ? `<div class="alert aw">${escHtml(aviso)}</div>` : ''}

@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════════════════
 // HR NINI · NOVEDADES DEL PERSONAL
-// Última actualización: 25/12/2026
+// Última actualización: 29/12/2026 (prueba con Línea de Cajas)
 //
 // Reemplaza la carga en las planillas por sector, con el mismo circuito:
 //  - Jefes y supervisores cargan las novedades de la gente de su sector y ven
@@ -25,6 +25,9 @@ var NOV = {
   PROP_ULTIMO: 'NOV_ULTIMO_RESUMEN',
   HORA_RESUMEN: 18,                               // Google lo manda entre las 18 y las 19
   PANEL_URL: 'https://mgonzaleznini.github.io/hr-panel/',
+  // Prueba: solo estos sectores usan Novedades (RRHH ve y carga todos). Vacío [] = todos los
+  // sectores y Dirección. Cambiarlo también en novedades.js (NOV_PILOTO).
+  PILOTO: ['LINEA DE CAJAS'],
   COLS: ['ID', 'Fecha carga', 'Sucursal', 'Sector', 'Legajo', 'Empleado', 'Tipo', 'Fecha', 'Fecha hasta', 'Desde', 'Hasta',
          'Horas', 'Descuenta', 'Comentario', 'Cargado por', 'Estado', 'Observación RRHH', 'Marcado por',
          'Fecha marcado', 'Motivo anulación', 'Versión'],
@@ -167,7 +170,8 @@ function nov_sucursal_(v) {
 function nov_esRrhh_(u) { return NOV.ROLES_RRHH.indexOf(u.rol) >= 0; }
 
 function nov_sectores_(u) {
-  return String(u.sector || '').split(',').map(function (s) { return s.trim(); }).filter(String);
+  return String(u.sector || '').split(',').map(function (s) { return s.trim(); })
+    .filter(function (s) { return s && (!NOV.PILOTO.length || NOV.PILOTO.indexOf(s.toUpperCase()) >= 0); });
 }
 
 // ¿El usuario alcanza a este sector y sucursal? Si falta el dato, NO ve nada:
@@ -182,6 +186,7 @@ function nov_alcanza_(u, sector, sucursal) {
 
 function nov_sinPermiso_(u) {
   if (NOV.ROLES_CARGA.indexOf(u.rol) < 0) return { error: 'Sin permiso', code: 'PERM' };
+  if (u.rol === 'supervisor' && u.sector && !nov_sectores_(u).length) return { error: 'Novedades está en prueba con otro sector. Seguí usando la planilla.', code: 'PERM' };
   if (u.rol === 'supervisor' && !nov_sectores_(u).length) return { error: 'Tu usuario no tiene sector asignado. Pedile a RRHH que lo cargue.', code: 'PERM' };
   return null;
 }
@@ -250,6 +255,7 @@ function nov_repetida_(filas, leg, o, menosId) {
 
 function nov_listar_(u) {
   if (u.rol === 'director') {
+    if (NOV.PILOTO.length) return { error: 'Novedades está en prueba con un sector.', code: 'PERM' };
     var desde30 = nov_dia_(nov_hoy_()) - 30, tot = {};
     nov_leer_().filas.forEach(function (n) {
       if (n.Estado === 'Anulada' || nov_dia_(n['Fecha carga'].slice(0, 10)) < desde30) return;

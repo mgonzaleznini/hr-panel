@@ -2,6 +2,12 @@
 // NOVEDADES DEL PERSONAL (pantalla). Los permisos los controla el
 // servidor (apps-script/Novedades.gs): acá solo se muestra lo que manda.
 // ═══════════════════════════════════════════════════════════════
+// Prueba: además de RRHH, solo estos sectores ven la pestaña. Vacío [] = todos los sectores y
+// Dirección. Cambiarlo también en Novedades.gs (NOV.PILOTO), que es el que controla el permiso.
+const NOV_PILOTO = ['LINEA DE CAJAS'];
+const novVisible = () => !NOV_PILOTO.length || role === 'admin' || role === 'analyst' ||
+  (role === 'supervisor' && getUserSectors().some(s => NOV_PILOTO.includes(s.toUpperCase())));
+
 const NOV_INI = () => ({ datos:null, form:null, abierta:null, accion:null, hist:{}, b:{}, personas:[], sel:new Map(), error:'', msg:null, ocupado:false, q:'', sector:'', estado:'', periodo:'actual' });
 let nov = NOV_INI();
 function novReset(){ nov = NOV_INI(); }   // al salir, para que no quede nada del usuario anterior

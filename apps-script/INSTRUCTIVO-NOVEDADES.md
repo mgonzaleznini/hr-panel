@@ -1,4 +1,4 @@
-Cómo activar el apartado Novedades del panel HRnini. Última actualización: 25/12/2026.
+Cómo activar el apartado Novedades del panel HRnini. Última actualización: 29/12/2026.
 
 # Novedades en HRnini
 
@@ -19,6 +19,9 @@ Cómo activar el apartado Novedades del panel HRnini. Última actualización: 25
 - Pide los datos que corresponden a cada tipo, no deja repetir la misma novedad y no acepta del supervisor fechas de más de 60 días.
 - Si una novedad cambió después de descargar el Excel, no se marca como cargada: el panel avisa cuál es.
 - Nada se borra. Cada cambio queda en la hoja `Novedades_Log`.
+
+## Prueba con Línea de Cajas
+Desde el 29/12/2026 usan Novedades RRHH y Línea de Cajas. Los demás sectores siguen con la planilla y no ven la pestaña, tampoco Dirección. Para sumar un sector, agregarlo en `PILOTO` (Novedades.gs, y publicar versión nueva) y en `NOV_PILOTO` (novedades.js). Con la lista vacía `[]` queda para todos.
 
 ## Pasos para activarlo (en este orden)
 
