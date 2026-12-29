@@ -64,11 +64,11 @@ function infSupervisor(el){
         <div class="fg full inf-campos" id="inf-campos"></div>
         <div class="fg full" id="inf-extra-g" hidden><label for="inf-extra">Algo más que haga falta saber (opcional)</label><textarea id="inf-extra" rows="2" maxlength="1500"></textarea>
           <p class="inf-ayuda">Escribí solo hechos, sin opiniones. No pongas diagnósticos ni datos de salud.</p></div>
-        <div class="fg full"><label>Fotos (opcional, hasta 4)</label><input type="file" id="inf-fotos" accept="image/*" multiple>
+        <div class="fg full"><label>Fotos (opcional, hasta 4)</label><label class="inf-subir" for="inf-fotos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Sacar o elegir fotos</span></label><input type="file" id="inf-fotos" class="inf-oculto" accept="image/*" multiple>
           <div id="inf-prev" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"></div></div>
         <div class="fg full" id="inf-texto-g" hidden><label>Así va a quedar el informe</label><div class="inf-texto" id="inf-texto" aria-live="polite"></div></div>
       </div>
-      <div class="alert ai" style="margin-top:14px">Al generarlo se imprime en el formato de siempre: lo firmás, el empleado escribe su descargo abajo y lo llevás a RRHH.</div>
+      <div class="alert ai" style="margin-top:14px">Al generarlo se abre la hoja para imprimir. La firmás, el empleado escribe su descargo y la llevás a RRHH.</div>
       <div class="brow"><button class="btn btp" id="inf-btn" onclick="infEnviar()">Generar informe</button></div>
     </div>
     <div id="inf-ok"></div>
@@ -178,7 +178,7 @@ async function infEnviar(){
 }
 
 
-// ─── Impresión con el formato del informe en papel ────────────────
+// ─── Hoja para imprimir, firmar y escribir el descargo ────────────
 
 async function infArchivo(id, fileId){
   const r = await api({ action:'informeArchivo', id, fileId });
@@ -205,30 +205,36 @@ function infImprimir(i, fotos){
   const w = window.open('', '_blank');
   if(!w) return showToast('El navegador bloqueó la ventana. Permití ventanas emergentes para este sitio.');
   const logo = infLogoUrl || new URL('nini-logo.png', location.href).href;
-  const ciudad = i['Sucursal'] || 'La Plata';
-  const lineas = n => Array.from({length:n}, () => '<div class="ln"></div>').join('');
+  const dato = (t, v, c = '') => `<div class="${c}"><small>${t}</small><b>${v || '-'}</b></div>`, n = (fotos || []).length;
   w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${escHtml(i.ID)}</title>
-  <style>@page{size:A4;margin:16mm 16mm}body{font-family:Arial,Helvetica,sans-serif;color:#111;font-size:12.5px;margin:0}
-  .top{display:flex;justify-content:space-between;align-items:flex-start}.top img{height:60px}.fecha{font-weight:700;margin-top:30px;text-align:right}
-  .num{font-size:11px;color:#444}h1{text-align:center;font-size:22px;letter-spacing:1px;text-decoration:underline;margin:14px 0 16px}
-  .dat div{margin:3px 0;font-weight:700}.dat span{font-weight:400}.sub{text-decoration:underline;margin:16px 0 6px}
-  .box{border:1px solid #333;padding:10px 12px;min-height:200px}.box p{white-space:pre-wrap;margin:0 0 10px;font-family:'Times New Roman',serif;font-size:13.5px;line-height:1.4}
-  .fotos{display:flex;gap:8px;flex-wrap:wrap}.fotos img{max-width:48%;max-height:210px;object-fit:contain;border:1px solid #ccc}
-  .firma{margin-top:42px;display:flex;justify-content:flex-end}.firma div{width:250px;border-top:1px solid #333;text-align:center;padding-top:4px;font-style:italic}
-  .ln{border-bottom:1px dotted #555;height:24px}.desc{margin-top:18px}.pie{display:flex;justify-content:space-between;gap:30px;margin-top:40px}
-  .pie div{flex:1;border-top:1px solid #333;text-align:center;padding-top:4px;font-size:11.5px}.gen{margin-top:16px;font-size:9.5px;color:#777;text-align:center}</style></head><body>
-  <div class="top"><img src="${logo}" alt="nini"><div><div class="num">Informe N° ${escHtml(i.ID)}</div><div class="fecha">${escHtml(ciudad)} ${infF(i['Fecha carga'])}</div></div></div>
-  <h1>INFORME</h1>
-  <div class="dat"><div>PARA: <span>RRHH</span></div><div>SECTOR: <span>${escHtml(String(i['Sector']||'').toUpperCase())}</span></div>
-  <div>MOTIVO: <span>${escHtml(String(i['Motivo']||'').toUpperCase())}</span></div><div>EMPLEADO: <span>${escHtml(String(i['Empleado']||'').toUpperCase())}</span></div>
-  <div>LEGAJO: <span>${escHtml(String(i['Legajo']||''))}</span></div><div>FECHA Y HORA DEL HECHO: <span>${infF(i['Fecha hecho'])}${i['Hora hecho'] ? ' · ' + escHtml(i['Hora hecho']) + ' hs' : ''}</span></div></div>
-  <div class="sub">DETALLE DE INFORME:</div>
-  <div class="box"><p>${escHtml(i['Detalle']||'')}</p>${fotos && fotos.length ? `<div class="fotos">${fotos.map(u => `<img src="${u}">`).join('')}</div>` : ''}</div>
-  <div class="firma"><div>Firma y aclaración del Jefe/Supervisor<br><b style="font-style:normal">${escHtml(i['Supervisor']||'')}</b></div></div>
-  <div class="desc"><b>Descargo del empleado:</b>${lineas(7)}</div>
-  <div class="pie"><div>Firma del empleado</div><div>Aclaración</div><div>Fecha</div></div>
-  <div class="gen">Generado en HRnini · ${escHtml(i.ID)} · Entregar el original firmado en RRHH</div>
-  <script>Promise.all([...document.images].map(m=>m.decode().catch(()=>{}))).then(()=>setTimeout(()=>window.print(),200))<\/script></body></html>`);
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>@page{size:A4;margin:12mm 14mm}*{box-sizing:border-box;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{font:400 11.5px/1.5 Poppins,Arial,sans-serif;color:#1F2937;max-width:182mm;margin:0 auto}
+  header{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #002E9D;padding-bottom:9px}
+  header img{height:50px}header div{text-align:right}header h1{font-size:20px;line-height:1.2;color:#002E9D}header p{font-size:11px;color:#4B5563}
+  .datos{display:grid;grid-template-columns:repeat(4,1fr);gap:9px 16px;padding:12px 0}
+  .datos small{display:block;font-size:9.5px;color:#5B6474;line-height:1.3}.datos b{font-size:12.5px;font-weight:600;line-height:1.35;display:block;overflow-wrap:anywhere}.dos{grid-column:span 2}
+  section{border:1px solid #C5CEE0;border-radius:8px;padding:10px 14px;margin-bottom:10px;break-inside:avoid}
+  h2{font-size:12px;font-weight:600;color:#002E9D;margin-bottom:5px}
+  .texto{white-space:pre-wrap;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+  .fotos{display:grid;grid-template-columns:repeat(${n === 1 ? 1 : n === 3 ? 3 : 2},1fr);gap:8px;margin-top:9px}
+  .fotos img{width:100%;height:${n === 1 ? 68 : n === 2 ? 58 : 38}mm;object-fit:contain;background:#F0F3F9;border-radius:6px}
+  .junto{break-inside:avoid}.ayuda{font-size:10px;color:#5B6474}.ln{border-bottom:1px solid #AEB8CC;height:8.2mm}
+  .firmas{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;padding-top:15mm;break-inside:avoid}
+  .firmas div{border-top:1px solid #1F2937;padding-top:4px;text-align:center;font-size:10.5px}.firmas b{display:block;font-weight:600}
+  .niega{display:flex;gap:14px;align-items:flex-end;font-size:10.5px;margin-top:9mm;break-inside:avoid}.niega i{width:12px;height:12px;border:1.3px solid #1F2937;border-radius:3px;display:inline-block;vertical-align:-2px;margin-right:6px}
+  .niega span{flex:1;border-bottom:1px solid #AEB8CC;padding-bottom:1px}
+  footer{margin-top:10px;font-size:9px;color:#5B6474;text-align:center}
+  @media screen{body{padding:24px 14px}}</style></head><body>
+  <header><img src="${logo}" alt="Nini"><div><h1>Informe</h1><p>N° ${escHtml(i.ID)} · ${escHtml(i['Sucursal'] || 'La Plata')}, ${infF(i['Fecha carga'])}</p></div></header>
+  <div class="datos">${dato('Empleado', escHtml(i['Empleado']), 'dos')}${dato('Legajo', escHtml(String(i['Legajo'] || '')))}${dato('Sector', escHtml(i['Sector']))}
+    ${dato('Motivo', escHtml(i['Motivo']), 'dos')}${dato('Fecha del hecho', infF(i['Fecha hecho']))}${dato('Hora', i['Hora hecho'] ? escHtml(i['Hora hecho']) + ' hs' : '')}</div>
+  <section><h2>Qué pasó</h2><p class="texto">${escHtml(i['Detalle'] || '')}</p>${n ? `<div class="fotos">${fotos.map((u, k) => `<img src="${u}" alt="Foto ${k + 1}">`).join('')}</div>` : ''}</section>
+  <div class="junto"><section><h2>Descargo del empleado · ${escHtml(i.ID)}</h2><p class="ayuda">Escribí con tus palabras lo que quieras aclarar sobre este hecho.</p>${'<div class="ln"></div>'.repeat(n === 4 ? 6 : n ? 7 : 13)}</section>
+  <div class="firmas"><div><b>Jefe o supervisor</b>${escHtml(i['Supervisor'] || '')}</div><div><b>Empleado</b>Firma y aclaración</div><div><b>Fecha</b>del descargo</div></div>
+  <div class="niega"><div><i></i>No quiso firmar</div><span>Testigo 1:</span><span>Testigo 2:</span></div></div>
+  <footer>Uso interno de RRHH. Entregar el original firmado en RRHH.</footer>
+  <script>Promise.all([Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,2500))]),...[...document.images].map(m=>m.decode().catch(()=>{}))]).then(()=>setTimeout(()=>window.print(),200))<\/script></body></html>`);
   w.document.close();
 }
 
