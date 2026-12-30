@@ -1560,7 +1560,7 @@ async function fichaRender(legajo){
       ${liq ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 14px">
           <div class="ficha-monto"><div class="klbl">Despido sin causa</div><div style="color:var(--a)">${fichaPesos(liq.escenarios.sinCausa)}</div></div>
           <div class="ficha-monto"><div class="klbl">Con causa o renuncia</div><div>${fichaPesos(liq.escenarios.conCausa)}</div></div></div>
-        <div style="font-size:12.5px;color:var(--mid);line-height:1.7">Base indemnizatoria ${fichaPesos(liq.base)}${liq.topeAplicado ? ` · topeada a ${fichaPesos(liq.baseTopeada)}` : ''} · ${liq.antig.aniosIndemn} ${liq.antig.aniosIndemn===1?'año':'años'} para el art. 245 · preaviso ${liq.mesesPreaviso} ${liq.mesesPreaviso===1?'mes':'meses'}</div>
+        <div style="font-size:12.5px;color:var(--mid);line-height:1.7">Base indemnizatoria ${fichaPesos(liq.base)}${liq.topeAplicado ? ` · topeada a ${fichaPesos(liq.baseTopeada)}` : ''} · ${liq.antig.aniosIndemn} ${liq.antig.aniosIndemn===1?'año':'años'} para el art. 245 · preaviso ${liq.mesesPreaviso} ${liq.mesesPreaviso===1?'mes':'meses'}${liq.rubros.clientela ? ` · clientela ${fichaPesos(liq.rubros.clientela)}` : ''}</div>
         ${liq.notas.length ? `<div style="font-size:11.5px;color:var(--w);margin-top:8px">${liq.notas.map(escHtml).join('<br>')}</div>` : ''}`
         : vacio(errLiq ? escHtml(errLiq) : (errSueldo ? 'No disponible sin los sueldos.' : 'No disponible.'))}
       <button class="btn bts liq-noprint" style="margin-top:14px" onclick="fichaAbrirLiq('${escHtml(legajo)}')">Abrir en Liquidación final</button></div>`;
@@ -4022,10 +4022,12 @@ async function liquidacionTab(el){
         <div><div class="klbl">¿Se otorgó preaviso?</div>
           <select class="sinput" id="liq-preaviso" style="width:100%"><option value="no">No (se paga)</option><option value="si">Sí (ya preavisado)</option></select></div>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin-top:12px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end;margin-top:12px">
         <div><div class="klbl">Días de vacaciones de este año ya gozados</div><input class="sinput" type="number" min="0" step="1" id="liq-vacgoz" value="0" style="width:100%">
           <div style="font-size:10px;color:var(--dim);margin-top:4px">Los días que corresponden se calculan solos según la antigüedad. Solo cargá lo que ya se tomó.</div></div>
         <div><div class="klbl">Tope del convenio (opcional, pisa la hoja Topes)</div><input class="sinput" type="number" min="0" step="0.01" id="liq-tope" placeholder="Usar hoja Topes" style="width:100%"></div>
+        <div><div class="klbl">Clientela (solo viajantes)</div>
+          <select class="sinput" id="liq-clientela" style="width:100%"><option value="si">Incluir si corresponde</option><option value="no">No incluir</option></select></div>
         <button class="btn btp" onclick="liqCalcular()">Calcular</button>
       </div>
     </div>
@@ -4067,6 +4069,7 @@ async function liqCalcular(){
       topes: liqCfg.topes,
       topeManual: Number(document.getElementById('liq-tope').value) || 0,
       preavisoOtorgado: document.getElementById('liq-preaviso').value === 'si',
+      incluirClientela: document.getElementById('liq-clientela').value !== 'no',
       vacPendientes: 0,
       vacGozadasAnio: document.getElementById('liq-vacgoz').value,
     });
@@ -4142,6 +4145,7 @@ function liqRender(pctLibre){
         <thead><tr><th>Rubro</th><th style="text-align:right">Sin causa</th><th style="text-align:right">Con causa / renuncia</th></tr></thead>
         <tbody>
           ${fila('Indemnización por antigüedad', R.indem245, null, `${liqMoney(r.baseTopeada)} × ${r.antig.aniosIndemn}`)}
+          ${r.clientelaCorresponde ? fila('Indemnización por clientela', R.clientela, R.clientela, R.clientela ? `25 % de la indemnización por antigüedad (${liqMoney(R.indem245)}) · art. 14 Ley 14.546 · se debe en cualquier tipo de baja. Si no fue viajante todo el tiempo, revisá los años con el liquidador (art. 20 CCT 308/75)` : 'No incluida') : ''}
           ${fila('Preaviso', R.preaviso, null, r.rubros.preaviso? `${r.mesesPreaviso} ${r.mesesPreaviso===1?'mes':'meses'} × ${liqMoney(r.sueldoNormal)}` : 'No corresponde o ya se otorgó')}
           ${fila('SAC sobre preaviso', R.sacPreaviso, null)}
           ${fila('Integración del mes de despido', R.integracion, null)}

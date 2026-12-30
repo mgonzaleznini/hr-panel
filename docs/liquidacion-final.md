@@ -1,4 +1,4 @@
-Calculadora de liquidación final del panel HRnini: qué calcula, con qué criterios, de dónde saca los datos y cómo se mantiene. Última actualización: 25/11/2026 (se quitó el art. 247 y se simplificaron las vacaciones).
+Calculadora de liquidación final del panel HRnini: qué calcula, con qué criterios, de dónde saca los datos y cómo se mantiene. Última actualización: 30/12/2026 (indemnización por clientela de viajantes). Antes, 25/11/2026 (se quitó el art. 247 y se simplificaron las vacaciones).
 
 # Liquidación final (panel HRnini)
 
@@ -18,12 +18,14 @@ Estimar cuánto cobraría una persona según cómo termine la relación, para pr
 | Fecha de egreso | Define antigüedad, días del mes, SAC y vacaciones. |
 | ¿Se otorgó preaviso? | Si ya se preavisó, no se pagan preaviso ni integración. |
 | Días de vacaciones de este año ya gozados | Los días que corresponden se calculan solos por antigüedad. Solo se carga lo que ya se tomó, y se descuenta. La calculadora avisa si ve conceptos de vacaciones en los sueldos del año. |
+| Clientela (solo viajantes) | Se incluye sola si corresponde. "No incluir" la saca de ese cálculo. |
 | Tope del convenio (opcional) | Reemplaza el tope de la hoja Topes solo para ese cálculo. |
 
 ## Escenarios
 | Rubro | Sin causa (art. 245) | Con causa / renuncia |
 |---|---|---|
 | Indemnización por antigüedad | Sí | — |
+| Indemnización por clientela (solo viajantes con 1 año o más) | Sí | Sí |
 | Preaviso (si no se otorgó) + SAC | Sí | — |
 | Integración del mes de despido + SAC | Sí | — |
 | Días trabajados del mes | Sí | Sí |
@@ -59,6 +61,12 @@ La Ley 27.802 rige desde el 06/03/2026. La cautelar de la CGT fue dejada sin efe
 8. **Período de prueba:** 6 meses. Dentro de ese período no hay indemnización ni preaviso.
 
 ### Otros rubros
+- **Clientela (viajantes):** 25 % de la indemnización por antigüedad (art. 14 Ley 14.546; base según art. 20 CCT 308/75).
+  - Requiere 1 año o más de servicio y se debe cualquiera sea el motivo de la baja, también en renuncia o despido con causa.
+  - Se aplica si la columna Convenio de la nómina dice "Viajantes".
+  - Usa la misma base y el mismo tope que la indemnización por antigüedad: con un tope viejo, también sale más baja.
+  - Si la persona no fue viajante toda la relación, el art. 20 del CCT computa distinto esos años: la calculadora no lo hace y lo avisa.
+  - La Ley 27.802 deroga la Ley 14.546 desde el 01/01/2027, y en mayo de 2026 se informó una cautelar a favor de los viajantes. Con egresos desde esa fecha, la calculadora la incluye y avisa que hay que consultarlo.
 - **Sueldo normal:** fijos y no remunerativos del último mes con datos, más las variables habituales. Se usa para preaviso, días trabajados y vacaciones.
 - **Preaviso:** 1 mes si la antigüedad es de hasta 5 años y 2 meses si es mayor. Más SAC (÷ 12).
 - **Integración del mes:** lo que falta para completar el mes de egreso, si no se preavisó y el egreso no cae el último día. Más SAC.

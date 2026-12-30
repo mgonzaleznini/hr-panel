@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════════════════
 // HRnini · Cálculo de liquidación final (solo rol administrador)
-// Última actualización: 25/11/2026
+// Última actualización: 30/12/2026 (indemnización por clientela de viajantes)
 //
 // Estimación para negociar. NO reemplaza la liquidación oficial.
 // Criterios (ver docs/liquidacion-final.md en el repo):
@@ -12,12 +12,17 @@
 //  - Sumas no remunerativas: se incluyen (decisión de RRHH, 25/11/2026).
 //  - Viáticos y comida de Camioneros: se excluyen (decisión de RRHH).
 //  - Período de prueba: 6 meses, sin indemnización ni preaviso.
+//  - Viajantes: indemnización por clientela (art. 14 Ley 14.546 y art. 20
+//    CCT 308/75): 25 % de la indemnización por antigüedad, con 1 año o más
+//    de servicio y cualquiera sea el motivo de la baja.
 // ═══════════════════════════════════════════════════════════════════
 
 const LIQ = (() => {
   const PRUEBA_MESES = 6;
   const PISO_VIZZOTI = 0.67;
   const MESES_HABITUAL = 6;
+  const PCT_CLIENTELA = 0.25;                      // art. 14 Ley 14.546
+  const DEROGA_14546 = Date.UTC(2027, 0, 1);       // Ley 27.802: deroga la Ley 14.546 desde esta fecha
 
   const norm = (s) => String(s == null ? '' : s).toUpperCase().replace(/\s+/g, ' ').trim();
   const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
@@ -191,6 +196,14 @@ const LIQ = (() => {
     }
     indem245 = r2(indem245);
 
+    // Indemnización por clientela (solo viajantes). Se debe en cualquier tipo de baja.
+    const esViajante = norm(p.convenio).includes('VIAJANTE');
+    const clientelaCorresponde = esViajante && antig.anios >= 1;
+    const clientela = clientelaCorresponde && p.incluirClientela !== false ? r2(indem245 * PCT_CLIENTELA) : 0;
+    if (esViajante && !clientelaCorresponde) notas.push('Viajante con menos de 1 año de antigüedad: no corresponde indemnización por clientela.');
+    if (clientelaCorresponde && p.incluirClientela === false) notas.push('Es viajante, pero se eligió no incluir la indemnización por clientela.');
+    if (clientelaCorresponde && egreso.getTime() >= DEROGA_14546) notas.push('Clientela con egreso desde el 01/01/2027: la Ley 27.802 deroga la Ley 14.546 desde esa fecha y hubo una medida cautelar a favor de los viajantes. Consultá con el estudio jurídico si corresponde antes de usar este monto.');
+
     // Días trabajados del mes de egreso
     const d = egreso.getUTCDate();
     const udm = ultimoDiaMes(egreso.getUTCFullYear(), egreso.getUTCMonth());
@@ -234,7 +247,7 @@ const LIQ = (() => {
 
     const sacSobre = (x) => r2(x / 12);
     const rub = {
-      indem245,
+      indem245, clientela,
       preaviso, sacPreaviso: sacSobre(preaviso),
       integracion, sacIntegracion: sacSobre(integracion),
       diasTrab, sacProp, vacaciones, sacVacaciones: sacSobre(vacaciones),
@@ -242,15 +255,15 @@ const LIQ = (() => {
     const final = r2(rub.diasTrab + rub.sacProp + rub.vacaciones + rub.sacVacaciones);
     const indemnizatorios = r2(rub.preaviso + rub.sacPreaviso + rub.integracion + rub.sacIntegracion);
     const escenarios = {
-      sinCausa: r2(rub.indem245 + indemnizatorios + final),
-      conCausa: final,
+      sinCausa: r2(rub.indem245 + rub.clientela + indemnizatorios + final),
+      conCausa: r2(rub.clientela + final),
     };
 
     const sinClas = Object.keys(sinClasificar).sort();
     if (sinClas.length) notas.push('Conceptos sin clasificar (no se tomaron en la base): ' + sinClas.join(', ') + '. Agregalos en la hoja ConceptosLiquidacion.');
 
     return {
-      ingreso: fmtF(ingreso), egreso: fmtF(egreso), antig, enPrueba,
+      ingreso: fmtF(ingreso), egreso: fmtF(egreso), antig, enPrueba, esViajante, clientelaCorresponde,
       base, sueldoNormal, mejorMes, mesFijo: r2(MM.fijo), mesNorem: r2(MM.norem), conceptosMejorMes: MM.conceptos,
       ultimoMes: ultimo, mesesConDatos: conDatos, variables, promVariables: r2(promVariables),
       tope, topeDesde: tv.desde ? fmtF(tv.desde) : '', topeFuente: tv.fuente, topeAplicado, pisoAplicado, baseTopeada,
