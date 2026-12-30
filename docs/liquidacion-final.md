@@ -62,6 +62,9 @@ La Ley 27.802 rige desde el 06/03/2026. La cautelar de la CGT fue dejada sin efe
 
 ### Otros rubros
 - **Clientela (viajantes):** 25 % de la indemnización por antigüedad (art. 14 Ley 14.546; base según art. 20 CCT 308/75).
+  - En el despido sin causa se suma también el 25 % del preaviso, cuando se paga. Decisión de RRHH del 30/12/2026.
+  - En con causa o renuncia va solo sobre la antigüedad, porque no hay preaviso. No se calcula sobre la integración ni sobre el SAC del preaviso.
+  - La base está discutida en los fallos: falta validarla con el estudio jurídico.
   - Requiere 1 año o más de servicio y se debe cualquiera sea el motivo de la baja, también en renuncia o despido con causa.
   - Se aplica si la columna Convenio de la nómina dice "Viajantes".
   - Usa la misma base y el mismo tope que la indemnización por antigüedad: con un tope viejo, también sale más baja.

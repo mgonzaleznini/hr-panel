@@ -14,7 +14,9 @@
 //  - Período de prueba: 6 meses, sin indemnización ni preaviso.
 //  - Viajantes: indemnización por clientela (art. 14 Ley 14.546 y art. 20
 //    CCT 308/75): 25 % de la indemnización por antigüedad, con 1 año o más
-//    de servicio y cualquiera sea el motivo de la baja.
+//    de servicio y cualquiera sea el motivo de la baja. En el despido sin
+//    causa se suma el 25 % del preaviso, si se paga (decisión de RRHH,
+//    30/12/2026). No incluye integración ni SAC sobre preaviso.
 // ═══════════════════════════════════════════════════════════════════
 
 const LIQ = (() => {
@@ -199,7 +201,7 @@ const LIQ = (() => {
     // Indemnización por clientela (solo viajantes). Se debe en cualquier tipo de baja.
     const esViajante = norm(p.convenio).includes('VIAJANTE');
     const clientelaCorresponde = esViajante && antig.anios >= 1;
-    const clientela = clientelaCorresponde && p.incluirClientela !== false ? r2(indem245 * PCT_CLIENTELA) : 0;
+    const pagaClientela = clientelaCorresponde && p.incluirClientela !== false;
     if (esViajante && !clientelaCorresponde) notas.push('Viajante con menos de 1 año de antigüedad: no corresponde indemnización por clientela.');
     if (clientelaCorresponde && p.incluirClientela === false) notas.push('Es viajante, pero se eligió no incluir la indemnización por clientela.');
     if (clientelaCorresponde && egreso.getTime() >= DEROGA_14546) notas.push('Clientela con egreso desde el 01/01/2027: la Ley 27.802 deroga la Ley 14.546 desde esa fecha y hubo una medida cautelar a favor de los viajantes. Consultá con el estudio jurídico si corresponde antes de usar este monto.');
@@ -214,6 +216,10 @@ const LIQ = (() => {
     const mesesPreaviso = enPrueba ? 0 : (antig.anios >= 5 && (antig.anios > 5 || antig.meses > 0 || antig.dias > 0) ? 2 : 1);
     const preaviso = r2(p.preavisoOtorgado || enPrueba ? 0 : sueldoNormal * mesesPreaviso);
     const integracion = r2(p.preavisoOtorgado || enPrueba || esUltimoDia ? 0 : Math.max(0, sueldoNormal - diasTrab));
+
+    // Clientela: en con causa / renuncia no hay preaviso, así que va solo sobre antigüedad.
+    const clientela = pagaClientela ? r2((indem245 + preaviso) * PCT_CLIENTELA) : 0;
+    const clientelaConCausa = pagaClientela ? r2(indem245 * PCT_CLIENTELA) : 0;
 
     // SAC proporcional del semestre
     const semIni = fecha(egreso.getUTCFullYear(), egreso.getUTCMonth() < 6 ? 0 : 6, 1);
@@ -247,7 +253,7 @@ const LIQ = (() => {
 
     const sacSobre = (x) => r2(x / 12);
     const rub = {
-      indem245, clientela,
+      indem245, clientela, clientelaConCausa,
       preaviso, sacPreaviso: sacSobre(preaviso),
       integracion, sacIntegracion: sacSobre(integracion),
       diasTrab, sacProp, vacaciones, sacVacaciones: sacSobre(vacaciones),
@@ -256,7 +262,7 @@ const LIQ = (() => {
     const indemnizatorios = r2(rub.preaviso + rub.sacPreaviso + rub.integracion + rub.sacIntegracion);
     const escenarios = {
       sinCausa: r2(rub.indem245 + rub.clientela + indemnizatorios + final),
-      conCausa: r2(rub.clientela + final),
+      conCausa: r2(rub.clientelaConCausa + final),
     };
 
     const sinClas = Object.keys(sinClasificar).sort();
