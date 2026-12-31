@@ -51,7 +51,7 @@
 <header>
   <button class="b-menu" aria-label="Abrir el menú"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menú</button><h1>VenDo</h1>
   <nav aria-label="Semana planificada"><button id="v-ant" aria-label="Semana anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="v-sem" aria-live="polite"></b><button id="v-sig" aria-label="Semana siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></nav>
-  <div class="acc"><button id="v-borrar" hidden>Borrar ventas</button><button id="v-ejemplo">Ver un ejemplo</button><label class="pri" for="v-archivo">Cargar ventas</label><input id="v-archivo" type="file" accept=".xlsx,.xls,.csv,.txt"></div>
+  <div class="acc"><button id="v-borrar" hidden>Borrar ventas</button><button id="v-ejemplo">Ver un ejemplo</button><label class="pri" for="v-archivo">Cargar archivo</label><input id="v-archivo" type="file" accept=".xlsx,.xls,.csv,.txt,.json"></div>
 </header>
 <p id="v-cinta" hidden>Ejemplo con ventas inventadas. Ningún número de personal de esta pantalla sirve para decidir.</p>
 <div id="v-zona">
@@ -83,12 +83,13 @@
   <p class="pie">Cada contrato de 24 hs se cuenta como 3 días de 8 horas y el de 48 como 6 días con un franco. No compara costos: para eso hace falta el valor de cada contrato.</p></section>
 <section><h2>Fechas con más trabajo</h2><p class="pie">Los días más fuertes del archivo y las personas que hubieran hecho falta ese día.</p><div class="scroll"><table id="v-fuertes"></table></div></section>
 </div>
+<section id="v-auto" hidden><h2>Carga automática de la demanda</h2><p>El programa de envío lee los cajeros sugeridos por hora que deja la empresa y los carga acá, sin legajos ni nombres. Necesita una clave, que sólo sirve para eso.</p><p class="acc"><button id="v-clave" type="button">Crear la clave del envío</button></p><p id="v-clave-r" class="pie" role="status">Si ya hay una clave en uso, crear otra corta el envío hasta reemplazar el archivo.</p></section>
 <section><h2>Qué tiene que traer el archivo de ventas</h2>
   <p>Un Excel o CSV con una fila por caja y hora, de las últimas 8 a 12 semanas. También sirve una fila por ticket.</p>
   <dl><dt>Fecha y hora</dt><dd>Hora en que se cobró, no la del cierre de caja.</dd><dt>Tickets</dt><dd>Cantidad cobrada en esa hora por esa caja.</dd><dt>Artículos o bultos</dt><dd>Muy recomendable: un ticket mayorista grande ocupa mucho más tiempo que uno chico.</dd><dt>Caja</dt><dd>Permite medir cuánto atiende hoy cada cajero por hora, en lugar de suponerlo.</dd></dl>
   <p class="pie">Las ventas muestran lo que se cobró, no la gente que esperó o se fue. Si a una hora hoy faltan cajas, la necesidad real puede ser mayor.</p></section>
 </div>
-<dialog id="v-dlg"><form method="dialog"><h2>Revisá las columnas</h2><p id="v-d-hoja"></p><div id="v-d-col" class="campos"></div><p id="v-d-res" role="status"></p><p class="acc"><button id="v-d-ok" type="button" class="pri">Usar estas ventas</button><button value="no">Cancelar</button></p></form></dialog>
+<dialog id="v-dlg"><form method="dialog"><h2 id="v-d-tit">Revisá las columnas</h2><p id="v-d-hoja"></p><div id="v-d-col" class="campos"></div><p id="v-d-res" role="status"></p><p class="acc"><button id="v-d-ok" type="button" class="pri">Usar estas ventas</button><button value="no">Cancelar</button></p></form></dialog>
 <dialog id="v-dlg-b"><form method="dialog"><h2>¿Borrar las ventas cargadas?</h2><p>Se borran para todos los que ven esta página. Vas a poder cargarlas de nuevo desde el archivo.</p><p class="acc"><button id="v-b-ok" type="button" class="pel">Borrar ventas</button><button value="no">Cancelar</button></p></form></dialog>
 </div>
 <dialog id="h-dlg"></dialog>

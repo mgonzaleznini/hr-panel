@@ -20,6 +20,8 @@ var CAJAS = {
   ARCHIVO: 'Línea de Cajas - datos del tablero',
   TZ: 'America/Argentina/Buenos_Aires',
   PROP_ID: 'CAJAS_SHEET_ID',
+  PROP_CLAVE: 'CAJAS_CLAVE_DEMANDA',   // huella de la clave del envío automático; la clave no se guarda
+  PROP_ENVIO: 'CAJAS_ULTIMO_ENVIO',
   PROP_CAMBIOS: 'CAJAS_CAMBIOS',     // { n: último número, l: [[número, ruta], ...] }
   RECORDAR: 80,
   HOJAS: {
@@ -28,6 +30,7 @@ var CAJAS = {
     Semanas:  ['Semana', 'Persona', 'Nombre', 'Datos'],    // lo armado en el tablero
     Dias:     ['Dia', 'Datos'],                            // número de caja puesto a mano
     Ventas:   ['Dia', 'Datos'],                            // hora:tickets,artículos,cajas;...
+    Demanda:  ['Dia', 'Datos'],                            // hora:cajeros sugeridos,cajas activas,tope de cajas;...
     Ajustes:  ['Clave', 'Datos'],
     Cambios:  ['Cuándo', 'Usuario', 'Dónde', 'Persona', 'Nombre', 'Dato', 'Antes', 'Después']
   }
@@ -51,8 +54,34 @@ function caj_accion_(usuario, accion, body) {
     case 'cajasCambios': return caj_desde_(body.desde);
     case 'cajasGuardar': return caj_bloquear_(function () { return caj_guardar_(usuario, String(body.ruta || ''), body.data); });
     case 'cajasTodo':    return caj_todo_(body.desde);
+    case 'cajasClaveDemanda':
+      if (!admin) return { error: 'Solo el administrador puede crear la clave del envío.', code: 'PERM' };
+      return caj_claveNueva_();
   }
   return { error: 'Acción no reconocida: ' + accion };
+}
+
+// Envío automático de la demanda horaria. Entra sin sesión, por eso Seguridad.gs lo llama aparte: la clave sólo
+// sirve para cargar cajeros sugeridos por hora. No lee nada ni permite ninguna otra acción.
+function caj_recibirDemanda_(body) {
+  var props = PropertiesService.getScriptProperties(), huella = props.getProperty(CAJAS.PROP_CLAVE), clave = String(body.clave || '');
+  if (!huella || clave.length < 40 || seg_sha256_(clave) !== huella) return { error: 'La clave del envío no es válida.', code: 'CLAVE' };
+  if (!props.getProperty(CAJAS.PROP_ID)) return { error: 'El tablero todavía no tiene los datos iniciales cargados.', code: 'ESPERA' };
+  if (body.prueba === true) return { ok: true };
+  var d = body.d, dias = caj_objeto_(d) ? Object.keys(d) : [], anios = {};
+  if (!dias.length || dias.length > 100 || !dias.every(function (f) { return caj_fecha_(f) && d[f] && caj_porHora_(d[f]); })) return { error: 'Los datos de la demanda no tienen el formato esperado.', code: 'DATO' };
+  dias.forEach(function (f) { (anios[f.slice(0, 4)] = anios[f.slice(0, 4)] || {})[f] = d[f]; });
+  return caj_bloquear_(function () {
+    props.setProperty(CAJAS.PROP_ENVIO, Utilities.formatDate(new Date(), CAJAS.TZ, 'yyyy-MM-dd HH:mm'));
+    Object.keys(anios).forEach(function (a) { caj_guardar_({ nombre: 'Envío automático' }, 'demanda/' + a, { d: anios[a] }); });
+    return { ok: true, dias: dias.length };
+  });
+}
+
+function caj_claveNueva_() {   // reemplaza a la anterior
+  var clave = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
+  PropertiesService.getScriptProperties().setProperty(CAJAS.PROP_CLAVE, seg_sha256_(clave));
+  return { ok: true, clave: clave };
 }
 
 function caj_puede_(u) {
@@ -74,7 +103,7 @@ function caj_abrir_(usuario) {
   });
   caj_filas_('Planilla').forEach(function (f) { (semanas[f[0]] = semanas[f[0]] || {})[f[1]] = JSON.parse(f[2]); });
   return {
-    ok: true, n: caj_cambios_().n, nombre: usuario.nombreReal || usuario.nombre,
+    ok: true, admin: usuario.rol === 'admin', n: caj_cambios_().n, nombre: usuario.nombreReal || usuario.nombre,
     planilla: { sectores: aj.sectores || [], personas: personas, semanas: semanas, noPrecargar: aj.noPrecargar || [] }
   };
 }
@@ -91,6 +120,9 @@ function caj_leer_(rutas) {
       hoja('Dias').forEach(function (f) { if (f[0] === p[1]) d = JSON.parse(f[1]); }); docs[r] = { c: d };
     } else if (p[0] === 'vendo' && /^20\d\d$/.test(p[1])) {
       hoja('Ventas').forEach(function (f) { if (f[1] && f[0].slice(0, 4) === p[1]) d[f[0]] = f[1]; }); docs[r] = { d: d };
+    } else if (p[0] === 'demanda' && /^20\d\d$/.test(p[1])) {
+      hoja('Demanda').forEach(function (f) { if (f[1] && f[0].slice(0, 4) === p[1]) d[f[0]] = f[1]; });
+      docs[r] = { d: d, envio: PropertiesService.getScriptProperties().getProperty(CAJAS.PROP_ENVIO) || '' };
     } else if (r === 'vendo/calculo') docs[r] = caj_ajustes_().calculo || {};
     else if (r === 'config/personal') docs[r] = caj_ajustes_().personal || {};
     else return { error: 'No existe: ' + r };
@@ -101,11 +133,12 @@ function caj_leer_(rutas) {
 // Todo lo cargado desde una fecha, para armar el Excel en el tablero.
 function caj_todo_(desde) {
   if (!caj_fecha_(desde)) return { error: 'Fecha inválida' };
-  var sem = {}, dias = {}, ventas = {};
+  var sem = {}, dias = {}, ventas = {}, demanda = {};
   caj_filas_('Planilla').concat(caj_filas_('Semanas')).forEach(function (f) { if (f[0] >= desde) sem[f[0]] = true; });
   caj_filas_('Dias').forEach(function (f) { if (f[0] >= desde) dias[f[0]] = JSON.parse(f[1]); });
   caj_filas_('Ventas').forEach(function (f) { if (f[1] && f[0] >= desde) ventas[f[0]] = f[1]; });
-  return { semanas: Object.keys(sem).sort(), dias: dias, ventas: ventas };
+  caj_filas_('Demanda').forEach(function (f) { if (f[1] && f[0] >= desde) demanda[f[0]] = f[1]; });
+  return { semanas: Object.keys(sem).sort(), dias: dias, ventas: ventas, demanda: demanda };
 }
 
 function caj_desde_(desde) {
@@ -123,7 +156,8 @@ function caj_guardar_(usuario, ruta, data) {
   if (!caj_objeto_(data)) throw new Error('Datos inválidos');
   if (p[0] === 'semanas' && caj_domingo_(p[1])) caj_guardarSemana_(p[1], data.f, anota);
   else if (p[0] === 'dias' && caj_fecha_(p[1])) caj_guardarDia_(p[1], data.c, anota);
-  else if (p[0] === 'vendo' && /^20\d\d$/.test(p[1])) caj_guardarVentas_(p[1], data.d, anota);
+  else if (p[0] === 'vendo' && /^20\d\d$/.test(p[1])) caj_guardarPorHora_('Ventas', p[1], data.d, anota);
+  else if (p[0] === 'demanda' && /^20\d\d$/.test(p[1])) caj_guardarPorHora_('Demanda', p[1], data.d, anota);
   else if (ruta === 'vendo/calculo') caj_guardarCalculo_(data, anota);
   else if (ruta === 'config/personal') caj_guardarPersonal_(data, anota);
   else throw new Error('No existe: ' + ruta);
@@ -184,22 +218,24 @@ function caj_guardarDia_(d, c, anota) {
   }, anota);
 }
 
-function caj_guardarVentas_(anio, d, anota) {   // solo los días que cambian; null borra el día
-  if (!caj_objeto_(d)) throw new Error('Ventas inválidas');
-  var filas = caj_filas_('Ventas'), donde = {}, cambia = {}, nuevas = [], pone = [], saca = [];
+function caj_porHora_(v) { return typeof v === 'string' && /^(\d{1,2}:-?[\d.]+,-?[\d.]+,-?[\d.]+(;|$))*$/.test(v); }
+
+function caj_guardarPorHora_(hoja, anio, d, anota) {   // Ventas o Demanda: solo los días que cambian; null borra el día
+  if (!caj_objeto_(d)) throw new Error(hoja + ': datos inválidos');
+  var filas = caj_filas_(hoja), donde = {}, cambia = {}, nuevas = [], pone = [], saca = [];
   filas.forEach(function (f, i) { donde[f[0]] = i; });
   Object.keys(d).forEach(function (f) {
     var v = d[f] || '';
-    if (!caj_fecha_(f) || f.slice(0, 4) !== anio || typeof v !== 'string' || !/^(\d{1,2}:-?[\d.]+,-?[\d.]+,-?[\d.]+(;|$))*$/.test(v)) throw new Error('Ventas inválidas');
+    if (!caj_fecha_(f) || f.slice(0, 4) !== anio || !caj_porHora_(v)) throw new Error(hoja + ': datos inválidos');
     var hay = caj_tiene_(donde, f);
     if (v === (hay ? filas[donde[f]][1] : '')) return;
     if (hay) cambia[donde[f]] = [f, v]; else nuevas.push([f, v]);
     (v ? pone : saca).push(f);
   });
-  caj_escribir_('Ventas', cambia, nuevas);
+  caj_escribir_(hoja, cambia, nuevas);
   var r = function (l) { l.sort(); return l.length + (l.length === 1 ? ' día' : ' días') + ', del ' + l[0] + ' al ' + l[l.length - 1]; };
-  if (pone.length) anota.push(['', 'ventas cargadas', null, r(pone)]);
-  if (saca.length) anota.push(['', 'ventas borradas', r(saca), null]);
+  if (pone.length) anota.push(['', hoja.toLowerCase() + ': días cargados', null, r(pone)]);
+  if (saca.length) anota.push(['', hoja.toLowerCase() + ': días borrados', r(saca), null]);
 }
 
 function caj_guardarCalculo_(x, anota) {
@@ -270,7 +306,11 @@ function caj_importar_(usuario, L) {
 // ─── Ayudas ────────────────────────────────────────────────────────
 
 function caj_hoja_(nombre) {
-  var sh = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty(CAJAS.PROP_ID)).getSheetByName(nombre);
+  var ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty(CAJAS.PROP_ID)), sh = ss.getSheetByName(nombre);
+  if (!sh && nombre === 'Demanda') {   // las planillas creadas antes de esta hoja no la tienen
+    var enc = CAJAS.HOJAS.Demanda;
+    sh = ss.insertSheet(nombre); sh.getRange(1, 1, 1, enc.length).setNumberFormat('@').setValues([enc]).setFontWeight('bold'); sh.setFrozenRows(1);
+  }
   if (!sh) throw new Error('Falta la hoja ' + nombre + ' en la planilla del tablero de cajas');
   return sh;
 }

@@ -27,7 +27,7 @@
   const doc = p => ({
     onSnapshot(f, mal) { const s = { f, mal }; if (!subs.has(p)) subs.set(p, new Set()); subs.get(p).add(s); traer(p); return () => subs.get(p).delete(s); }, update: d => mandar(p, d),
     async set(d) { // del día y de las ventas se manda sólo lo que cambió, para no pisar lo que cargue otra persona al mismo tiempo
-      const q = p.startsWith('dias/') ? 'c' : /^vendo\/\d/.test(p) ? 'd' : ''; if (!q) return mandar(p, d);
+      const q = p.startsWith('dias/') ? 'c' : /^(vendo|demanda)\/\d/.test(p) ? 'd' : ''; if (!q) return mandar(p, d);
       const a = ultimo.get(p)?.[q] || {}, c = {}; for (const k in d[q]) if (a[k] !== d[q][k]) c[k] = d[q][k]; for (const k in a) if (!(k in d[q])) c[k] = null; await mandar(p, { [q]: c }); ultimo.set(p, clon(d));
     }
   });

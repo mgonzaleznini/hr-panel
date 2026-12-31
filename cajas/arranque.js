@@ -13,7 +13,7 @@
   }
   try {
     const r = await Datos.pedir('cajasAbrir'); if (r.falta) return primeraVez();
-    window.PLANILLA = r.planilla; window.SESION = { nombre: r.nombre };
+    window.PLANILLA = r.planilla; window.SESION = { nombre: r.nombre, admin: r.admin };
     for (const u of ['lib/three.min.js', 'semanas.js', 'caja.js', 'escena.js', 'charlas.js', 'archivos.js', 'excel.js', 'horarios.js', 'vendo-calculo.js', 'vendo-lector.js', 'vendo-ejemplo.js', 'vendo.js', 'app.js']) await cargar(u);
     Datos.seguir(r.n);
     const L = document.querySelector('#riel-l'), item = (t, d, f) => { const b = document.createElement('button'); b.innerHTML = `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`; const s = document.createElement('span'); s.textContent = t; b.append(s); b.onclick = () => f(b, s); L.append(b); };

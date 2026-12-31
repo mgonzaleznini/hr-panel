@@ -18,5 +18,7 @@ window.ExcelCompleto = async () => {
   }
   const v = hoja('Ventas', [['Fecha', 12, F], ['Día', 11], ['Hora', 8], ['Tickets', 10, '#,##0'], ['Artículos', 11, '#,##0'], ['Cajas con venta', 16]]);
   for (const f of Object.keys(T.ventas).sort()) for (const x of T.ventas[f].split(';').filter(Boolean)) { const [a, b] = x.split(':'); v.addRow([utc(f), DIAS[utc(f).getUTCDay()], +a, ...b.split(',').map(Number)]); }
+  const w = hoja('Demanda', [['Fecha', 12, F], ['Día', 11], ['Hora', 8], ['Cajeros sugeridos', 17], ['Cajas activas', 13], ['Tope de cajas', 13]]), D = T.demanda || {};
+  for (const f of Object.keys(D).sort()) for (const x of D[f].split(';').filter(Boolean)) { const [a, b] = x.split(':'); w.addRow([utc(f), DIAS[utc(f).getUTCDay()], +a, ...b.split(',').map(Number)]); }
   return Archivos.guardar(`Linea de Cajas - datos al ${S.larga(S.hoy(), '-')}.xlsx`, await wb.xlsx.writeBuffer());
 };

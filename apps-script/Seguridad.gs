@@ -69,6 +69,9 @@ function doPost(e) {
     if (accion === 'login')  return seg_json_(seg_login_(body));
     if (accion === 'logout') return seg_json_(seg_logout_(body));
 
+    // Envío automático de la demanda horaria (Cajas.gs): usa su propia clave, que sólo permite cargar esos datos.
+    if (accion === 'cajasRecibirDemanda') return seg_json_(caj_recibirDemanda_(body));
+
     // De acá en adelante, todo requiere una sesión válida.
     var usuario = seg_sesion_(body.token);
     if (!usuario) return seg_json_({ error: 'Sesión vencida o inválida. Volvé a ingresar.', code: 'AUTH' });

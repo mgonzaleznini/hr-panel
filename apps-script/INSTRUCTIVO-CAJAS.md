@@ -6,7 +6,7 @@ Cómo activar el tablero de la línea de cajas en el panel HRnini. Última actua
 - Es el tablero con Línea, Horarios y VenDo. Se abre desde el menú **Gestión** del panel, con el mismo usuario.
 - Lo ven el administrador y los supervisores con sector `LINEA DE CAJAS` (sin sucursal cargada, o La Plata). El servidor lo revisa en cada pedido.
 - Guarda en una planilla nueva y privada, **Línea de Cajas - datos del tablero**. No toca las hojas de Base Nini. La hoja `Cambios` dice quién cambió qué y cuándo.
-- El botón **Excel** del tablero baja todo: horarios, cajas, crédito y débito, y ventas (últimas 26 semanas y las que siguen).
+- El botón **Excel** del tablero baja todo: horarios, cajas, crédito y débito, ventas y demanda (últimas 26 semanas y las que siguen).
 
 ## Pasos para activarlo
 
@@ -21,6 +21,12 @@ Cómo activar el tablero de la línea de cajas en el panel HRnini. Última actua
 4. Guardar.
 5. **Implementar → Gestionar implementaciones** → la que termina en `...6sKeQF4vGg` → lápiz → **Nueva versión** → Implementar.
 
+6. En `Seguridad.gs`, dentro de `doPost`, justo arriba de `// De acá en adelante, todo requiere una sesión válida.`:
+   ```js
+   if (accion === 'cajasRecibirDemanda') return seg_json_(caj_recibirDemanda_(body));
+   ```
+   Es la entrada del envío automático de la demanda horaria. Usa su propia clave y sólo permite cargar esos datos. Si se agrega después, repetir el paso 5.
+
 ### 2. Datos iniciales (una sola vez)
 1. Entrar al panel como administrador. En **Gestión** aparece **Tablero de cajas**. Antes del paso 1 no aparece.
 2. Abrirlo y elegir el archivo `planilla-inicial-cajas.json`. Tiene legajos y licencias: **no subirlo nunca a este repo, que es público**.
@@ -28,6 +34,12 @@ Cómo activar el tablero de la línea de cajas en el panel HRnini. Última actua
 
 ### 3. Usuarios
 El supervisor de Cajas tiene que tener `LINEA DE CAJAS` en la columna **Sector** de la hoja Usuarios.
+
+## Demanda horaria (VenDo)
+- Son los cajeros sugeridos por hora que calcula la empresa. VenDo los compara con los planificados. Si no hay demanda cargada, usa las ventas.
+- Se carga a mano con **Cargar archivo** (.csv o .json), o sola con el programa de envío. Se toma sólo La Plata, y nunca legajos ni nombres.
+- La clave del envío la crea el administrador en VenDo. Crear otra anula la anterior.
+- El archivo original trae legajos y nombres: **no subirlo nunca a este repo**.
 
 ## Cuidado
 - No cambiar a mano las hojas de la planilla de datos: el tablero las lee con ese formato exacto. Para trabajar los datos, usar el Excel.
