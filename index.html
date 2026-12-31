@@ -676,10 +676,10 @@ function calcAntig(fechaStr){
 
 // ─── BUILD APP ────────────────────────────────────────────────
 const ROLES = {
-  analyst:    {label:'Analista RRHH',    badge:'ba', tabs:['Inicio','Dashboard','Nómina','Ficha 360','Informes','Ausentismo','Licencias','Novedades','Academia','Planificación Horaria']},
-  supervisor: {label:'Jefe / Supervisor', badge:'bs', tabs:['Inicio','Nómina','Ficha 360','Informes','Ausentismo','Licencias','Novedades','Academia','Planificación Horaria']},
-  director:   {label:'Dirección',         badge:'bd', tabs:['Inicio','Dashboard','Ausentismo','Novedades','Sueldos','Nómina','Ficha 360','Informes','Negociaciones','Academia','Planificación Horaria']},
-  admin:      {label:'Administrador',     badge:'bd', tabs:['Inicio','Dashboard','Nómina','Ficha 360','Informes','Ausentismo','Licencias','Novedades','Sueldos','Negociaciones','Liquidación final','Academia','Planificación Horaria']},
+  analyst:    {label:'Analista RRHH',    badge:'ba', tabs:['Inicio','Dashboard','Nómina','Ficha 360','Informes','Ausentismo','Licencias','Novedades','Academia']},
+  supervisor: {label:'Jefe / Supervisor', badge:'bs', tabs:['Inicio','Nómina','Ficha 360','Informes','Ausentismo','Licencias','Novedades','Tablero de cajas','Academia']},
+  director:   {label:'Dirección',         badge:'bd', tabs:['Inicio','Dashboard','Ausentismo','Novedades','Sueldos','Nómina','Ficha 360','Informes','Negociaciones','Academia']},
+  admin:      {label:'Administrador',     badge:'bd', tabs:['Inicio','Dashboard','Nómina','Ficha 360','Informes','Ausentismo','Licencias','Novedades','Sueldos','Negociaciones','Liquidación final','Tablero de cajas','Academia']},
 };
 
 // Íconos de línea (se ven iguales en cualquier dispositivo)
@@ -698,7 +698,7 @@ const TAB_ICONS = {
   'Negociaciones': _svg('<path d="M12 3v18M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z"/>'),
   'Liquidación final': _svg('<rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 6.5h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18.5h8"/>'),
   'Academia': _svg('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5"/>'),
-  'Planificación Horaria': _svg('<rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M12 13v3l2 1"/>'),
+  'Tablero de cajas': _svg('<rect x="3" y="11" width="18" height="9" rx="2"/><path d="M7 11V7h7v4M10.5 7V4M7 15.5h4M16 15.5h1"/>'),
 };
 const TAB_ICON_DEF = _svg('<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/>');
 // Grupos del menú (el orden de los grupos es el del menú)
@@ -708,15 +708,22 @@ const TAB_GROUPS = [
   { nombre: 'Asistencia',  icono: TAB_ICONS['Ausentismo'],     tabs: ['Ausentismo','Licencias','Novedades'] },
   { nombre: 'Costos',      icono: TAB_ICONS['Sueldos'],        tabs: ['Sueldos'] },
   { nombre: 'Negociación', icono: TAB_ICONS['Negociaciones'],  tabs: ['Negociaciones','Liquidación final'] },
-  { nombre: 'Gestión',     icono: TAB_ICONS['Academia'],       tabs: ['Planificación Horaria','Academia'] },
+  { nombre: 'Gestión',     icono: TAB_ICONS['Academia'],       tabs: ['Tablero de cajas','Academia'] },
 ];
 
 // Tabs que en realidad son links externos (no renderizan contenido interno)
 const EXTERNAL_TABS = {
-  'Planificación Horaria': 'planificacion-horaria.html'
+  'Tablero de cajas': ''   // dirección del tablero en la red de la empresa. Vacía = no se muestra a nadie
 };
 
-const tabsDelRol = () => ROLES[role].tabs.filter(t => t !== 'Novedades' || novVisible());
+// El tablero de cajas lo ven solo el administrador y los supervisores de Línea de Cajas.
+// Acá solo se muestra el acceso: quién entra y qué ve lo controla el tablero, con su propio usuario y clave.
+const CAJAS_SECTOR = 'LINEA DE CAJAS';
+const cajasVisible = () => !!EXTERNAL_TABS['Tablero de cajas'] &&
+  (role === 'admin' || (role === 'supervisor' && getUserSectors().some(s => s.toUpperCase() === CAJAS_SECTOR)));
+
+const tabsDelRol = () => ROLES[role].tabs.filter(t =>
+  t === 'Novedades' ? novVisible() : t === 'Tablero de cajas' ? cajasVisible() : true);
 
 function buildApp(){
   const r={ ...ROLES[role], tabs:tabsDelRol() };
@@ -3910,7 +3917,7 @@ function inicioRender(aviso){
     ['Liquidación final','Calcular una liquidación final'],
     ['Nómina','Buscar en la nómina'],
     ['Ausentismo','Ver el ausentismo'],
-    ['Planificación Horaria','Planificación horaria'],
+    ['Tablero de cajas','Tablero de cajas'],
   ].filter(([t]) => tabsDelRol().includes(t));
 
   body.innerHTML = `

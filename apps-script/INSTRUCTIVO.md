@@ -23,7 +23,6 @@ Cómo activar el login seguro del panel HRnini (Apps Script "Hr nini"). Última 
 - La hoja **Usuarios** no sale nunca del servidor.
 - **DNI y CUIL** no se envían nunca (el panel no los usaba).
 - Después de **5 intentos fallidos**, ese usuario queda bloqueado 15 minutos.
-- Planificación Horaria usa el mismo login. Si ya entraste al panel, abre directo.
 
 ## Pasos (en este orden)
 
@@ -58,8 +57,7 @@ Cómo activar el login seguro del panel HRnini (Apps Script "Hr nini"). Última 
 ## Cómo probar
 1. Entrá con un usuario supervisor: tiene que ver solo su sector.
 2. Entrá con un admin: tiene que ver todo y poder elegir entre LP / MO / Ambas.
-3. Abrí Planificación Horaria desde el panel: tiene que entrar sin pedir la contraseña.
-4. En una pestaña de incógnito, abrí la URL del Apps Script: tiene que mostrar solo `{"ok":true,"servicio":"HR Nini",...}`, sin datos.
+3. En una pestaña de incógnito, abrí la URL del Apps Script: tiene que mostrar solo `{"ok":true,"servicio":"HR Nini",...}`, sin datos.
 
 ## Pendiente (no incluido en este cambio)
 - **Fotos:** la carpeta "Fotos Empleados" está compartida como "cualquiera con el link". El panel la necesita así para mostrar las fotos.
