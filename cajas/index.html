@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tablero línea de cajas</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="nini-logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="vendo.css">
+</head>
+<body>
+<nav id="riel" aria-label="Menú">
+  <img src="nini-logo.png" alt="Nini mayorista">
+  <div id="riel-l"><button data-ir="linea"><svg viewBox="0 0 24 24"><path d="M3 10h18v5H3zM5 15v5M19 15v5M8 10V6h5v4M16 10V7"/></svg>Línea</button><button data-ir="horarios"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3M13 14h3M8 17.5h3"/></svg>Horarios</button><button data-ir="vendo"><svg viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6M20 16V6"/></svg>VenDo</button></div>
+</nav>
+<div id="velo" hidden></div>
+<div id="todo">
+<header>
+  <button class="b-menu" aria-label="Abrir el menú"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menú</button><h1>Línea de cajas</h1>
+  <nav aria-label="Día"><button id="dia-ant" aria-label="Día anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><select id="dia" aria-label="Día"></select><button id="dia-sig" aria-label="Día siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></nav>
+  <div class="buscar"><input id="buscar" type="search" placeholder="Buscar cajero o caja" autocomplete="off" aria-label="Buscar cajero o caja"><ul id="halla" hidden></ul></div>
+  <div class="acc"><button id="deshacer" disabled>Deshacer</button></div>
+</header>
+<div id="tiempo"><b id="reloj"></b><button id="play" aria-label="Pasar el día"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button><input id="hora" type="range" min="360" max="1305" step="15" aria-label="Hora"><button id="ahora">Ahora</button></div>
+<div id="cuentas"></div>
+<main>
+  <section id="playon" aria-label="Línea de cajas">
+    <div id="barra"><div id="vista" role="group" aria-label="Vista"><button data-v="linea">Línea</button><button data-v="banca">Banca</button><button data-v="filas">Ver todas</button></div><button id="charla" aria-pressed="true">Charlas</button>
+    <div id="cam"><button data-z=".8" aria-label="Acercar">+</button><button data-z="1.25" aria-label="Alejar">−</button></div></div>
+    <div id="lona"><canvas id="c"></canvas><canvas id="mapa" role="img" aria-label="Mapa de la línea: tocá para ir a una caja"></canvas></div>
+    <aside id="ficha" hidden aria-label="Caja"></aside>
+  </section>
+  <aside id="bandeja" aria-label="Personas fuera de las cajas"></aside>
+</main>
+<p id="nota"></p>
+</div>
+<div id="horarios" hidden>
+<header>
+  <button class="b-menu" aria-label="Abrir el menú"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menú</button><h1>Horarios</h1>
+  <nav aria-label="Semana"><button id="s-ant" aria-label="Semana anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="s-txt" aria-live="polite"></b><button id="s-sig" aria-label="Semana siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></nav>
+  <div class="buscar"><input id="h-buscar" type="search" placeholder="Buscar por nombre o legajo" autocomplete="off" aria-label="Buscar por nombre o legajo"></div>
+  <div class="acc"><button id="h-des" disabled aria-label="Deshacer" title="Deshacer"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6v1"/></svg></button><button id="h-imp">Imprimir</button><button id="h-nov">Novedades</button><button id="h-rrhh" class="pri">Archivo RRHH</button></div>
+</header>
+<div id="h-barra"><button id="h-rev" aria-pressed="false"></button><button id="h-traer">Traer semana</button><button id="h-mas">Agregar persona</button><p id="h-nota"></p></div>
+<div id="h-zona"><div id="h-tabla"></div></div>
+<aside id="h-ed" hidden aria-label="Cargar horario"></aside>
+</div>
+<div id="vendo" hidden>
+<header>
+  <button class="b-menu" aria-label="Abrir el menú"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menú</button><h1>VenDo</h1>
+  <nav aria-label="Semana planificada"><button id="v-ant" aria-label="Semana anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="v-sem" aria-live="polite"></b><button id="v-sig" aria-label="Semana siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></nav>
+  <div class="acc"><button id="v-borrar" hidden>Borrar ventas</button><button id="v-ejemplo">Ver un ejemplo</button><label class="pri" for="v-archivo">Cargar ventas</label><input id="v-archivo" type="file" accept=".xlsx,.xls,.csv,.txt"></div>
+</header>
+<p id="v-cinta" hidden>Ejemplo con ventas inventadas. Ningún número de personal de esta pantalla sirve para decidir.</p>
+<div id="v-zona">
+<div id="v-frente"><h2 id="v-titulo"></h2><p id="v-bajada"></p><p id="v-estado" role="status"></p></div>
+<section>
+  <div class="cab"><h2 id="v-g-tit">Cajeros presentes por hora</h2>
+    <div class="ctl"><div id="v-ver" role="group" aria-label="Qué mostrar"><button data-v="dif">Diferencia</button><button data-v="nec">Necesarios</button><button data-v="hay">Planificados</button></div></div></div>
+  <div class="scroll"><table id="v-grilla"></table></div>
+  <p id="v-celda" class="pie" aria-live="polite"></p>
+</section>
+<section id="v-supuestos">
+  <h2>Datos del cálculo</h2>
+  <div class="campos">
+    <label>Medir el trabajo por<select id="v-unidad"><option value="0">Tickets</option><option value="1">Artículos</option></select><small id="v-u-nota"></small></label>
+    <label><span id="v-r-txt">Tickets por hora que atiende un cajero</span><input id="v-ritmo" type="number" inputmode="decimal" min="0" step="any"><small id="v-r-nota"></small></label>
+    <label>Preparar la línea para<select id="v-nivel"><option value="prom">Un día promedio</option><option value="cargado">Un día cargado</option><option value="pico">El día más fuerte</option></select><small>“Cargado” alcanza en unos 8 de cada 10 días.</small></label>
+    <label>Margen contra las colas (%)<input id="v-margen" type="number" inputmode="decimal" min="0" max="100"><small>Supuesto, a definir con Cajas.</small></label>
+    <label>Descanso por turno (minutos)<input id="v-descanso" type="number" inputmode="numeric" min="0" max="120"><small>Supuesto, a confirmar.</small></label>
+    <label>Mínimo de cajas abiertas<input id="v-minimo" type="number" inputmode="numeric" min="1" max="50"><small>Supuesto, a confirmar.</small></label>
+    <label>Ausencias (%)<input id="v-ausentismo" type="number" inputmode="decimal" min="0" max="60"><small id="v-a-nota"></small></label>
+  </div>
+</section>
+<div id="v-resultados" hidden>
+<section><h2>Personas por día</h2><p class="pie">Turnos de 8 horas que hacen falta para cubrir todas las horas, contra las personas que están planificadas.</p><div id="v-dias"></div></section>
+<section id="v-contratos"><h2 id="v-c-tit"></h2><p id="v-c-txt"></p>
+  <label class="desl">Cajeros de 48 hs semanales trabajando<input id="v-base" type="range" min="0"></label>
+  <div id="v-c-num"></div>
+  <h3>Qué días trabajarían los de 24 hs</h3><div id="v-c-dias"></div>
+  <p class="pie">Cada contrato de 24 hs se cuenta como 3 días de 8 horas y el de 48 como 6 días con un franco. No compara costos: para eso hace falta el valor de cada contrato.</p></section>
+<section><h2>Fechas con más trabajo</h2><p class="pie">Los días más fuertes del archivo y las personas que hubieran hecho falta ese día.</p><div class="scroll"><table id="v-fuertes"></table></div></section>
+</div>
+<section><h2>Qué tiene que traer el archivo de ventas</h2>
+  <p>Un Excel o CSV con una fila por caja y hora, de las últimas 8 a 12 semanas. También sirve una fila por ticket.</p>
+  <dl><dt>Fecha y hora</dt><dd>Hora en que se cobró, no la del cierre de caja.</dd><dt>Tickets</dt><dd>Cantidad cobrada en esa hora por esa caja.</dd><dt>Artículos o bultos</dt><dd>Muy recomendable: un ticket mayorista grande ocupa mucho más tiempo que uno chico.</dd><dt>Caja</dt><dd>Permite medir cuánto atiende hoy cada cajero por hora, en lugar de suponerlo.</dd></dl>
+  <p class="pie">Las ventas muestran lo que se cobró, no la gente que esperó o se fue. Si a una hora hoy faltan cajas, la necesidad real puede ser mayor.</p></section>
+</div>
+<dialog id="v-dlg"><form method="dialog"><h2>Revisá las columnas</h2><p id="v-d-hoja"></p><div id="v-d-col" class="campos"></div><p id="v-d-res" role="status"></p><p class="acc"><button id="v-d-ok" type="button" class="pri">Usar estas ventas</button><button value="no">Cancelar</button></p></form></dialog>
+<dialog id="v-dlg-b"><form method="dialog"><h2>¿Borrar las ventas cargadas?</h2><p>Se borran para todos los que ven esta página. Vas a poder cargarlas de nuevo desde el archivo.</p><p class="acc"><button id="v-b-ok" type="button" class="pel">Borrar ventas</button><button value="no">Cancelar</button></p></form></dialog>
+</div>
+<dialog id="h-dlg"></dialog>
+<div id="globo" role="status" hidden></div>
+<div id="aviso-mov" role="status" hidden></div>
+<div id="fantasma" hidden></div>
+<div id="puerta"><p id="cargando">Abriendo el supermercado…</p></div>
+<script src="conexion.js"></script>
+<script src="arranque.js"></script>
+</body>
+</html>

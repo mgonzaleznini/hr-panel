@@ -532,7 +532,7 @@ async function doLogin(){
 async function iniciarSesion(usuario){
   document.getElementById('login').style.display='none';
   document.getElementById('loading').style.display='flex';
-  await Promise.all([loadData(), loadFotos()]);
+  await Promise.all([loadData(), loadFotos(), cajasConsultar(usuario)]);
   document.getElementById('loading').style.display='none';
 
   currentUser = usuario;
@@ -561,7 +561,7 @@ function doLogout(){
   authToken=null; borrarSesion();
   employees=[]; fotosMap={}; licencias=[]; licenciasLoaded=false; licenciasRaw=null; ausenciasRaw=[]; ausenciasLoaded=false; sueldos=[]; sueldosLoaded=false;
   liqCfg=null; liqUltimo=null; inicioDatos=null; inicioSel=null; inicioVarCache=null; bajasRaw=null; carnetsCache=null;
-  role=null; currentUser=null; novReset(); infDatos=null; infFotosNuevas=[]; document.getElementById('inf-modal')?.remove();
+  role=null; currentUser=null; cajasOk=false; novReset(); infDatos=null; infFotosNuevas=[]; document.getElementById('inf-modal')?.remove();
   destroyCharts();
   document.getElementById('app').style.display='none';
   document.getElementById('login').style.display='flex';
@@ -713,14 +713,20 @@ const TAB_GROUPS = [
 
 // Tabs que en realidad son links externos (no renderizan contenido interno)
 const EXTERNAL_TABS = {
-  'Tablero de cajas': ''   // dirección del tablero en la red de la empresa. Vacía = no se muestra a nadie
+  'Tablero de cajas': 'cajas/'
 };
 
 // El tablero de cajas lo ven solo el administrador y los supervisores de Línea de Cajas.
-// Acá solo se muestra el acceso: quién entra y qué ve lo controla el tablero, con su propio usuario y clave.
+// Acá solo se muestra el acceso: el permiso lo controla el servidor en cada pedido (apps-script/Cajas.gs).
 const CAJAS_SECTOR = 'LINEA DE CAJAS';
-const cajasVisible = () => !!EXTERNAL_TABS['Tablero de cajas'] &&
-  (role === 'admin' || (role === 'supervisor' && getUserSectors().some(s => s.toUpperCase() === CAJAS_SECTOR)));
+let cajasOk = false;
+const cajasVisible = () => cajasOk;
+async function cajasConsultar(u){
+  cajasOk = false;
+  const rol = String(u.rol||'').trim().toLowerCase(), sectores = String(u.sector||'').toUpperCase().split(',').map(s => s.trim());
+  if(rol !== 'admin' && !(rol === 'supervisor' && sectores.includes(CAJAS_SECTOR))) return;
+  try { cajasOk = (await api({ action: 'cajasPermiso' })).ok === true; } catch(e){ console.warn('Tablero de cajas no disponible:', e.message); }
+}
 
 const tabsDelRol = () => ROLES[role].tabs.filter(t =>
   t === 'Novedades' ? novVisible() : t === 'Tablero de cajas' ? cajasVisible() : true);
